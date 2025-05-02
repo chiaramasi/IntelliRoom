@@ -5,3 +5,5 @@ prima aggiunta via vsCode
 seconda aggiunta via terminale
 
 ciao bubi
+
+//prima aggiunta da vm Bache  
