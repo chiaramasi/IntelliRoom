@@ -16,5 +16,4 @@ ciao
 
 ciao da computer byba 
 ciao N
-ciao di nuovo jjjjj
 
