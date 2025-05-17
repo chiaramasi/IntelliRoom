@@ -1,0 +1,76 @@
+#include "contiki.h"
+#include "coap-engine.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include "dev/leds.h"
+
+// Risorse CoAP dichiarate esternamente
+extern coap_resource_t res_threshold_temp;
+extern coap_resource_t res_shutdown;
+
+// Soglia e flag locali
+static float threshold_temp = 22.0;
+static int shutdown_flag = 0;
+
+// Handler notifiche temperatura
+static void temp_notification_handler(const coap_endpoint_t *endpoint,
+                                      const coap_message_t *notification);
+
+PROCESS(climate_actuator, "Climate Actuator Process");
+AUTOSTART_PROCESSES(&climate_actuator);
+
+PROCESS_THREAD(climate_actuator, ev, data)
+{
+  static coap_observee_t *observee;
+
+  PROCESS_BEGIN();
+
+  printf("[climateActuator] Avvio del processo.\n");
+
+  coap_activate_resource(&res_threshold_temp, "threshold-temp");
+  coap_activate_resource(&res_shutdown, "shutdown");
+
+  // Osserva la risorsa temperatura
+  printf("[climateActuator] Osservazione /predict-temp\n");
+  observee = coap_obs_request_registration((const uip_ipaddr_t *)NULL,
+                                           UIP_HTONS(5683),
+                                           "predict-temp",
+                                           temp_notification_handler,
+                                           NULL);
+
+  PROCESS_END();
+}
+
+static void temp_notification_handler(const coap_endpoint_t *endpoint,
+                                      const coap_message_t *notification)
+{
+  const uint8_t *payload = NULL;
+  int len = coap_get_payload(notification, &payload);
+
+  if (shutdown_flag) {
+    leds_off(LEDS_ALL);
+    printf("[climateActuator] Shutdown attivo. Nessuna azione.\n");
+    return;
+  }
+
+  if (len > 0 && payload != NULL) {
+    float temp_value;
+    sscanf((const char *)payload, "%f", &temp_value);
+    printf("[climateActuator] Temperatura ricevuta: %.2f\n", temp_value);
+
+    leds_off(LEDS_ALL);
+
+    if (fabs(temp_value - threshold_temp) <= 0.2) {
+      leds_on(LEDS_GREEN);
+      printf("[climateActuator] Comfort (verde).\n");
+    } else if (temp_value < threshold_temp) {
+      leds_on(LEDS_RED);
+      printf("[climateActuator] Riscaldamento (rosso).\n");
+    } else {
+      leds_on(LEDS_BLUE);
+      printf("[climateActuator] Raffreddamento (blu).\n");
+    }
+  }
+}

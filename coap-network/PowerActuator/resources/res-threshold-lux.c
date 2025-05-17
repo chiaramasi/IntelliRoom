@@ -1,0 +1,38 @@
+// -----------------------------
+// File: res-threshold-lux.c
+// -----------------------------
+#include "contiki.h"
+#include "coap-engine.h"
+#include <stdio.h>
+extern float *get_threshold_lux_ptr();
+
+static void res_lux_get(coap_message_t *request, coap_message_t *response,
+                        uint8_t *buffer, uint16_t preferred_size, int32_t *offset)
+{
+  int len = snprintf((char *)buffer, preferred_size,
+                     "Lux threshold: %.2f", *get_threshold_lux_ptr());
+  coap_set_header_content_format(response, TEXT_PLAIN);
+  coap_set_payload(response, buffer, len);
+}
+
+static void res_lux_post(coap_message_t *request, coap_message_t *response,
+                         uint8_t *buffer, uint16_t preferred_size, int32_t *offset)
+{
+  const uint8_t *payload = NULL;
+  int len = coap_get_payload(request, &payload);
+  float nuova;
+  if (len > 0 && sscanf((const char *)payload, "%f", &nuova) == 1) {
+    *get_threshold_lux_ptr() = nuova;
+    printf("[res-threshold-lux] Soglia aggiornata a: %.2f\n", nuova);
+    coap_set_status_code(response, CHANGED_2_04);
+  } else {
+    coap_set_status_code(response, BAD_REQUEST_4_00);
+  }
+}
+
+RESOURCE(res_threshold_lux,
+         "title=\"Lux Threshold\";rt=\"Control\"",
+         res_lux_get,
+         res_lux_post,
+         NULL,
+         NULL);
