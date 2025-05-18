@@ -36,7 +36,7 @@ PROCESS_THREAD(power_sensor_process, ev, data)
 
   LOG_INFO("Avvio Power Sensor\n");
 
-  init_temp_samples(); // Inizializza i campioni di potenza per previsione iniziale
+  init_power_samples(); // Inizializza i campioni di potenza per previsione iniziale
   //coap_engine_init();
   //attivo le risorse
   coap_activate_resource(&res_predict_power, "predict-power");

@@ -1,4 +1,4 @@
-CONTIKI_PROJECT = coap-example-client temp-server
+CONTIKI_PROJECT = coap-example-client temp-sensor
 
 all: $(CONTIKI_PROJECT)
 
