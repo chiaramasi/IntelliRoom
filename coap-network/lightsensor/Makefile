@@ -7,7 +7,7 @@ PLATFORMS_EXCLUDE = sky z1
 MODULES_REL += ./resources
 
 # Path alla root di Contiki
-CONTIKI = ../..
+CONTIKI = ../../..
 
 # Includi i moduli CoAP
 include $(CONTIKI)/Makefile.dir-variables
