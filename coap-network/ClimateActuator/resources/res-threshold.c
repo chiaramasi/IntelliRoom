@@ -1,8 +1,8 @@
 #include "contiki.h"
 #include "coap-engine.h"
 #include <stdio.h>
-
-extern float threshold_temp;
+#include "../global_variables/glob_var.h"
+//extern float threshold_temp;
 
 static void res_get_handler(coap_message_t *request, coap_message_t *response,
                             uint8_t *buffer, uint16_t preferred_size, int32_t *offset)

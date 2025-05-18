@@ -2,8 +2,8 @@
 #include "coap-engine.h"
 #include "dev/leds.h"
 #include <stdio.h>
-
-extern int shutdown_flag;
+#include "../global_variables/glob_var.h"
+//extern int shutdown_flag;
 
 static void res_post_shutdown_handler(coap_message_t *request, coap_message_t *response,
                                       uint8_t *buffer, uint16_t preferred_size, int32_t *offset)
