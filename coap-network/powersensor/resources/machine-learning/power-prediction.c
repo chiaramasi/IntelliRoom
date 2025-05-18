@@ -9,7 +9,7 @@
 
 float predict_consumption(float consumption[], float hour, float weekday){
     //prepara array per funzione di previsione
-    printf("printf per evitare errori: %p\n", (void *)eml_error_str);
+    printf("printf nella funz di predict per no errori: %p\n", (void *)eml_error_str);
 
 
     int16_t input[6];
