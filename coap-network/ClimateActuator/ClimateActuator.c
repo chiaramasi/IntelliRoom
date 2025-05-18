@@ -69,7 +69,7 @@ PROCESS(climate_actuator, "Climate Actuator Process");
 AUTOSTART_PROCESSES(&climate_actuator);
 PROCESS_THREAD(climate_actuator, ev, data){
   static coap_observee_t *observee;
-  static const coap_endpoint_t server_ep; // Endpoint del server per test su cooja 
+  static coap_endpoint_t server_ep; // Endpoint del server per test su cooja 
   PROCESS_BEGIN();
   printf("[climateActuator] Avvio del processo.\n");
 
