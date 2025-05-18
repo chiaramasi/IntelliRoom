@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "machine-learning/temp-prediction.h"
-#include "global_variables/glob_var.h" //per memorizzare i campioni generati
+#include "../global_variables/glob_var.h" //per memorizzare i campioni generati 
 #include <stdlib.h> 
 #include "sys/clock.h"
 
