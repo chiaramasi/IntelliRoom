@@ -1,4 +1,4 @@
-CONTIKI_PROJECT = coap-example-client observing power-server
+CONTIKI_PROJECT = coap-example-client power-sensor
 
 all: $(CONTIKI_PROJECT)
 
