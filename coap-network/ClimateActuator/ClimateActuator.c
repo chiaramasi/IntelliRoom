@@ -14,15 +14,12 @@
 extern coap_resource_t res_threshold_temp;
 extern coap_resource_t res_shutdown;
 
-
 // Soglia e flag locali
 //static float threshold_temp = 22.0;
 //static int shutdown_flag = 0;
 
 // Handler notifiche temperatura
 //void temp_notification_handler(coap_observee_t *obs,void *notification,coap_notification_flag_t flag);
-
-
 
 static void temp_notification_handler(coap_observee_t *obs,
   void *notification,
@@ -67,14 +64,16 @@ printf("[climateActuator] Notifica ignorata o non valida (flag: %d)\n", flag);
 
 PROCESS(climate_actuator, "Climate Actuator Process");
 AUTOSTART_PROCESSES(&climate_actuator);
+
 PROCESS_THREAD(climate_actuator, ev, data){
-  static coap_observee_t *observee;
+  static coap_observee_t *observee = NULL;
   static coap_endpoint_t server_ep; // Endpoint del server per test su cooja 
   PROCESS_BEGIN();
   printf("[climateActuator] Avvio del processo.\n");
 
   //coap_activate_resource(&res_threshold_temp, "threshold-temp");
   //coap_activate_resource(&res_shutdown, "shutdown");
+
   //parsing endopoint
   coap_endpoint_parse(SERVER_EP, strlen(SERVER_EP), &server_ep);
 
