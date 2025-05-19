@@ -5,6 +5,8 @@ PLATFORMS_EXCLUDE = sky z1
 
 # Percorso relativo alla cartella con le risorse CoAP
 MODULES_REL += ./resources
+MODULES_REL+=./global_variables
+LDFLAGS += -lm
 
 # Path alla root di Contiki
 CONTIKI = ../../..

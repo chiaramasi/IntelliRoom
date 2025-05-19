@@ -19,7 +19,8 @@ extern coap_resource_t res_predict_power; //osservabile
 //extern coap_resource_t res_monitoring_power;
 void init_power_samples() {
   for(int i = 0; i < 4; i++) {
-    power_samples[i] = (float)(rand() % 3001) / 100.0   +1 ; // 1–31 Wh
+    power_samples[i] = (float)(rand() % 2501) / 100.0 + 20.0; //da 20.00 a 45.00 Wh
+
   }
 }
 
@@ -51,7 +52,8 @@ PROCESS_THREAD(power_sensor_process, ev, data)
     // Generazione valori ogni 10 secondi
     if(etimer_expired(&sample_timer)) {
       //generazione campione casuale
-      power_samples[count] = (float)(rand() % 3001) / 100.0   +1 ; // 0–30 Wh
+      power_samples[count] = (float)(rand() % 2501) / 100.0 + 20.0;
+
       
       hour = (float)(rand() % 24); // ora
       weekday = (float)(rand() % 7);  // giorno

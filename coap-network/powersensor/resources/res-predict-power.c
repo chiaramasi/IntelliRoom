@@ -51,7 +51,8 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
     LOG_INFO("Power prediction: %.2f Wh\n", prediction);
 
     // Prepara il payload della risposta
-    len = snprintf(msg, sizeof(msg), "{prediction: %.2f}", prediction);
+    len = snprintf(msg, sizeof(msg), "%.2f", prediction);
+
 
     //eventuale gestione errori:
     // Controlla se la lunghezza del messaggio è valida
