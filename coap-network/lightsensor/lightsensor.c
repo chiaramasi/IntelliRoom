@@ -11,6 +11,8 @@
 #include "os/dev/button-hal.h"
 #include "coap-blocking-api.h"
 #include <string.h>
+#include "global_variables/glob_var.h" 
+#include "sys/etimer.h"
 
 #define LOG_MODULE "lightSensor"
 #define LOG_LEVEL LOG_LEVEL_APP
@@ -28,7 +30,7 @@ AUTOSTART_PROCESSES(&light_sensor_process);
 static struct etimer sample_timer;
 static struct etimer sleep_timer;
 static int shutdown = 0;
-float current_lux = 0;
+//float current_lux = 0;
 
 static coap_endpoint_t server_ep;
 static coap_message_t request[1];
@@ -97,7 +99,7 @@ PROCESS_THREAD(light_sensor_process, ev, data)
     coap_activate_resource(&res_shutdown, "shutdown");
     LOG_INFO("Risorse attivate\n");
 
-    etimer_set(&sample_timer, CLOCK_SECOND * 5);
+    etimer_set(&sample_timer, CLOCK_SECOND * 20);
 
     while(1) {
       PROCESS_WAIT_EVENT();
