@@ -61,7 +61,7 @@ PROCESS_THREAD(temp_sensor_process, ev, data)
       etimer_reset(&sample_timer);
     }
 
-    // Trigger risorsa
+    // Trigger risorsa prredizione
     if(etimer_expired(&inference_timer)) {
       LOG_INFO("timer inference scaduto\n");
       res_predict_temp.trigger();
