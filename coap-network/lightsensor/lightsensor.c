@@ -7,7 +7,7 @@
 #include "random.h"
 #include "sys/log.h"
 #include "os/dev/leds.h"
-#include "global_variable/global_variables.h"
+//#include "global_variable/global_variables.h"
 #include "os/dev/button-hal.h"
 #include "coap-blocking-api.h"
 #include <string.h>
@@ -33,10 +33,10 @@ float current_lux = 0;
 static coap_endpoint_t server_ep;
 static coap_message_t request[1];
 static int max_registration_retry = MAX_REGISTRATION_RETRY;
-static char *service_registration_url = "/registration";
+static char *service_registration_url = "/registrationSensor";
 static int registered = 0;
 
-/* 🔁 Callback alla risposta della registrazione */
+/*Callback alla risposta della registrazione */
 void client_chunk_handler(coap_message_t *response) {
   if(response == NULL) {
     LOG_ERR("Timeout durante la registrazione\n");
@@ -64,9 +64,9 @@ PROCESS_THREAD(light_sensor_process, ev, data)
 
   LOG_INFO("Light Sensor Node avviato. Attendere pressione bottone...\n");
 
-#if PLATFORM_SUPPORTS_BUTTON_HAL
-  button_hal_button_t *btn = button_hal_get_by_index(0);
-#endif
+//#if PLATFORM_SUPPORTS_BUTTON_HAL
+  //button_hal_button_t *btn = button_hal_get_by_index(0);
+//#endif
 
   while(ev != button_hal_press_event || pressed == 0) {
     pressed = 1;
@@ -92,6 +92,7 @@ PROCESS_THREAD(light_sensor_process, ev, data)
   }
 
   if(registered) {
+    LOG_INFO("Attivazione risorse\n");
     coap_activate_resource(&res_luminosity, "luminosity");
     coap_activate_resource(&res_shutdown, "shutdown");
     LOG_INFO("Risorse attivate\n");
