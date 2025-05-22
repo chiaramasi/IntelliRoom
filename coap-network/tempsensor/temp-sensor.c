@@ -122,6 +122,7 @@ PROCESS_THREAD(temp_sensor_process, ev, data)
         etimer_reset(&sample_timer);
       }
 
+
      // Trigger risorsa
       if(etimer_expired(&inference_timer)) {
         LOG_INFO("timer inference scaduto\n");
@@ -129,6 +130,7 @@ PROCESS_THREAD(temp_sensor_process, ev, data)
         etimer_reset(&inference_timer);
       }
    }
+
   }
 
   PROCESS_END();
