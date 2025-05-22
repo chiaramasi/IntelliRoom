@@ -47,7 +47,6 @@ AUTOSTART_PROCESSES(&power_actuator);
 //static struct etimer sample_timer;
 static struct etimer sleep_timer;
 
-static coap_endpoint_t server_ep;//consumo
 static coap_message_t request[1];
 static int max_registration_retry = MAX_REGISTRATION_RETRY;
 static char *service_registration_url = "/registrationActuator";
@@ -77,7 +76,7 @@ PROCESS_THREAD(power_actuator, ev, data)
 
   static int pressed = 0;
   static coap_endpoint_t server_ep;//consumo
-  static coap_endpoint_t server_ep1;//luminosita
+  static coap_endpoint_t server_epl;//luminosita
   static coap_observee_t *obs_consumo;
   static coap_observee_t *obs_lux;
 
@@ -95,8 +94,8 @@ PROCESS_THREAD(power_actuator, ev, data)
     PROCESS_YIELD();
   }
 
-  coap_endpoint_parse(SERVER_SENSOR_EP, strlen(SERVER_EP), &server_ep);
-  coap_endpoint_parse(SERVER_SENSOR_EPL, strlen(SERVER_EP), &server_epl);//luminosità
+  coap_endpoint_parse(SERVER_SENSOR_EP, strlen(SERVER_SENSOR_EP), &server_ep);
+  coap_endpoint_parse(SERVER_SENSOR_EPL, strlen(SERVER_SENSOR_EPL), &server_epl);//luminosità
 
   LOG_INFO("Bottone premuto! Inizio registrazione...\n");
 
@@ -117,10 +116,7 @@ PROCESS_THREAD(power_actuator, ev, data)
   }
  
   if(registered){
-    static coap_observee_t *obs_consumo;
-    //static coap_observee_t *obs_lux;  TODO: scommentare 
-    //static coap_endpoint_t server_ep; // Endpoint del server per test su cooja
-  
+
     printf("[powerActuator] Avvio processo.\n");
     coap_activate_resource(&res_threshold_power, "threshold-power");
     coap_activate_resource(&res_threshold_lux, "threshold-lux");
@@ -135,7 +131,7 @@ PROCESS_THREAD(power_actuator, ev, data)
                                                 NULL);
 
                                               
-    coap_endpoint_parse(SERVER_SENSOR_EPL, strlen(SERVER_SENSOR_EPL), &server_ep);
+    coap_endpoint_parse(SERVER_SENSOR_EPL, strlen(SERVER_SENSOR_EPL), &server_epl);
     obs_lux = coap_obs_request_registration( &server_epl,    //(const uip_ipaddr_t *)NULL, UIP_HTONS(5683),
                                           "luminosity",
                                           luminosity_notification_handler,
@@ -158,8 +154,8 @@ PROCESS_THREAD(power_actuator, ev, data)
     while(1) {
       PROCESS_YIELD();
     }
-    PROCESS_END();
-
+  }
+  PROCESS_END();
 }
 
 
