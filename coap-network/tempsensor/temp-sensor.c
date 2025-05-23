@@ -11,8 +11,6 @@
 #include "sys/etimer.h"
 #include "global_variables/glob_var.h"      // Variabili condivise
 
-/*-------------------------------da aggiungere registrazione---------------------------------*/
-
 #define LOG_MODULE "tempSensor"
 #define LOG_LEVEL LOG_LEVEL_INFO
 #define SERVER_EP "coap://[fd00::1]:5683"

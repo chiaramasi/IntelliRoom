@@ -22,6 +22,19 @@ public class RegistrationSensorResource extends CoapResource {
             String type = (String) json.get("type");
             String status = (String) json.get("status");
             String ip = exchange.getSourceAddress().getHostAddress();
+
+            // Validazione semplice
+            if (name == null || type == null || status == null) {
+                System.err.println("JSON sensore incompleto (manca name, type o status)");
+                exchange.respond(CoAP.ResponseCode.BAD_REQUEST, "Missing fields");
+                return;
+            }
+            
+            //registro il sensore
+            RegistrationManager.getInstance().registerSensor(name, ip);
+
+
+
  
             System.out.printf("[Sensor] %s (%s) registered from %s with status: %s\n",
                               name, type, ip, status);
