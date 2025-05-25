@@ -14,12 +14,12 @@
 #define LOG_MODULE "tempSensor"
 #define LOG_LEVEL LOG_LEVEL_INFO
 #define SERVER_EP "coap://[fd00::1]:5683"
-#define NODE_NAME_JSON "{\"name\":\"temp-Sensor\",\"type\":\"sensor\",\"status\":\"active\"}"
+#define NODE_NAME_JSON "{\"name\":\"tempSensor\",\"type\":\"sensor\",\"status\":\"active\"}"
 #define MAX_REGISTRATION_RETRY 3
 
 //risorse esterne
 extern coap_resource_t res_predict_temp; //osservabile
-//extern coap_resource_t res_monitoring_temp; TODO: da attivare, non ho ancora inserito i temp alposto di consumption
+extern coap_resource_t res_monitoring_temp; //TODO: da attivare, non ho ancora inserito i temp alposto di consumption
 void init_temp_samples() {
   for(int i = 0; i < 4; i++) {
     temp_samples[i] = (float)(rand() % 301) / 10.0 + 10.0;  // da 10.0 a 40.0
@@ -99,7 +99,7 @@ PROCESS_THREAD(temp_sensor_process, ev, data)
     //coap_engine_init();
     //attivo le risorse
     coap_activate_resource(&res_predict_temp, "predict-temp");
-    // manca monitoring
+    coap_activate_resource(&res_monitoring_temp, "monitoring");
 
     etimer_set(&sample_timer, CLOCK_SECOND * 300);      // Generazione campione ogni 5m
     etimer_set(&inference_timer, CLOCK_SECOND * 600);   // Inferenza ML ogni 10m
@@ -117,6 +117,7 @@ PROCESS_THREAD(temp_sensor_process, ev, data)
 
         LOG_INFO("Valori generati: T_int; %.2f C, T_ext: %.0f, H_ext: %.0f\n", temp_samples[count],temp_ext, humid_ext);
         count = (count + 1) % 4; // buffer circolare
+        res_monitoring_temp.trigger();
         etimer_reset(&sample_timer);
       }
 

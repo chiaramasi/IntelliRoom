@@ -22,7 +22,7 @@
 #define MAX_REGISTRATION_RETRY 3
 
 extern coap_resource_t res_luminosity;
-extern coap_resource_t res_shutdown;
+extern coap_resource_t res_monitoring_lux;
 
 PROCESS(light_sensor_process, "Light Sensor Node");
 AUTOSTART_PROCESSES(&light_sensor_process);
@@ -96,7 +96,7 @@ PROCESS_THREAD(light_sensor_process, ev, data)
   if(registered) {
     LOG_INFO("Attivazione risorse\n");
     coap_activate_resource(&res_luminosity, "luminosity");
-    coap_activate_resource(&res_shutdown, "shutdown");
+    coap_activate_resource(&res_monitoring_lux, "monitoring");
     LOG_INFO("Risorse attivate\n");
 
     etimer_set(&sample_timer, CLOCK_SECOND * 20);
@@ -114,6 +114,7 @@ PROCESS_THREAD(light_sensor_process, ev, data)
         current_lux = 100 + (random_rand() % 900); // tra 100 e 1000
         LOG_INFO("Current luminosity: %.1f lux\n", current_lux);
         res_luminosity.trigger();
+        res_monitoring_lux.trigger();
         etimer_reset(&sample_timer);
       }
     }

@@ -10,180 +10,167 @@
 #include "os/dev/button-hal.h"
 #include "global_variables/glob_var.h"
 
+#define SERVER_SENSOR_EP "coap://[fd00::204:4:4:4]:5683" //indirizzo per test su cooja 
+/* ---------- Configurazione generale ---------- */
+#define SERVER_REGISTRATION_EP "coap://[fd00::1]:5683"
+#define NODE_NAME_JSON "{\"name\":\"ClimateActuator\",\"type\":\"actuator\",\"status\":\"ready\"}"
+#define MAX_REGISTRATION_RETRY 3
+
 #define LOG_MODULE "ClimateActuator"
 #define LOG_LEVEL LOG_LEVEL_APP
 
-#define SERVER_EP "coap://[fd00::1]:5683"
-#define REGISTRATION_URI "/registrationActuator"
-#define SENSOR_URI "/getSensorIP"
-#define NODE_JSON "{\"name\":\"ClimateActuator\",\"type\":\"actuator\",\"status\":\"ready\"}"
-
-/*
-extern coap_resource_t res_shutdown;
+// Risorse CoAP dichiarate esternamente
 extern coap_resource_t res_threshold_temp;
-*/
+extern coap_resource_t res_shutdown;
+static float temp_value = 0;
+// Soglia e flag locali
+//static float threshold_temp = 22.0;
+//static int shutdown_flag = 0;
+
+// Handler notifiche temperatura
+//void temp_notification_handler(coap_observee_t *obs,void *notification,coap_notification_flag_t flag);
+static void aggiorna_stato_attuatore();
+static void temp_notification_handler(coap_observee_t *obs, void *notification, coap_notification_flag_t flag);
 
 PROCESS(climate_actuator, "Climate Actuator Process");
 AUTOSTART_PROCESSES(&climate_actuator);
+static struct etimer sleep_timer;
 
-//static struct etimer retry_timer;
-static coap_endpoint_t server_ep;
 static coap_message_t request[1];
+static int max_registration_retry = MAX_REGISTRATION_RETRY;
+static char *service_registration_url = "/registrationActuator";
 static int registered = 0;
-static char ipv6_temp[100]; // URI CoAP del sensore temperatura
-static int max_registration_retry = 3;
 
-
-static float temp_value = 0;
-static void aggiorna_stato_attuatore(void);
-
-// Funzione di parsing JSON per {"ip":"..."}
-void extract_ip_from_json(const char *json, char *dest, size_t size) {
-    if(json == NULL || dest == NULL || size == 0) return;
-  
-    // Pattern: {"ip":"<indirizzo>"}
-    sscanf(json, "{\"ip\":\"%99[^\"]\"}", dest);
-  
-    // Protezione da buffer overflow e aggiunta \0
-    dest[size - 1] = '\0';
-  }
-
-// Handler per registrazione (POST)
-void registration_handler(coap_message_t *response) {
-  if(response && response->code == CREATED_2_01) {
-    LOG_INFO("Registrazione ClimateActuator completata\n");
+/*Callback alla risposta della registrazione */
+void client_chunk_handler(coap_message_t *response) {
+  if(response == NULL) {
+    LOG_ERR("Timeout durante la registrazione\n");
+  } else if(response->code != CREATED_2_01) {
+    LOG_ERR("Registrazione fallita. Codice: %d\n", response->code);
+  } else {
+    LOG_INFO("Registrazione ClimateActuator riuscita!\n");
     registered = 1;
-  } else {
-    LOG_ERR("Registrazione fallita\n");
-    max_registration_retry--;  // Decrementa il contatore
+    max_registration_retry = 0;
+  }
 
-    if(max_registration_retry > 0) {
-      LOG_WARN("Riprovare registrazione... Tentativi rimasti: %d\n", max_registration_retry);
+  if(!registered) {
+    max_registration_retry--;
+    if(max_registration_retry == 0) {
+      max_registration_retry = -1;
+    }
+  }
+}
+PROCESS_THREAD(climate_actuator, ev, data){
+    static int pressed = 0;
+    static coap_endpoint_t server_ep;
+    static coap_endpoint_t server_ep_reg;
+    static coap_observee_t *observee = NULL;
+    PROCESS_BEGIN();
+
+    LOG_INFO("ClimateActuator Node avviato. Attendere pressione bottone...\n");
+
+    //#if PLATFORM_SUPPORTS_BUTTON_HAL
+        //button_hal_button_t *btn = button_hal_get_by_index(0);
+    //#endif
+
+    while(ev != button_hal_press_event || pressed == 0) {
+        pressed = 1;
+        PROCESS_YIELD();
+    }
+     coap_endpoint_parse(SERVER_SENSOR_EP, strlen(SERVER_SENSOR_EP), &server_ep);
+    LOG_INFO("Bottone premuto! Inizio registrazione...\n");
+
+    while(max_registration_retry != 0 && registered == 0) {
+        coap_endpoint_parse(SERVER_REGISTRATION_EP, strlen(SERVER_REGISTRATION_EP), &server_ep_reg);
+        coap_init_message(request, COAP_TYPE_CON, COAP_POST, 0);
+        coap_set_header_uri_path(request, service_registration_url);
+        coap_set_payload(request, (uint8_t *)NODE_NAME_JSON, strlen(NODE_NAME_JSON));
+
+        COAP_BLOCKING_REQUEST(&server_ep_reg, request, client_chunk_handler);
+
+        if(max_registration_retry == -1) {
+        LOG_WARN("Attesa prima di riprovare la registrazione\n");
+        etimer_set(&sleep_timer, 10 * CLOCK_SECOND);
+        PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&sleep_timer));
+        max_registration_retry = MAX_REGISTRATION_RETRY;
+        }
+    }
+
+    if(registered){
+        //static coap_endpoint_t server_ep; // Endpoint del server per test su cooja 
+        printf("[climateActuator] Avvio del processo.\n");
+
+        coap_activate_resource(&res_threshold_temp, "threshold-temp");
+        //coap_activate_resource(&res_shutdown, "shutdown");
+
+        //parsing endopoint
+        coap_endpoint_parse(SERVER_SENSOR_EP, strlen(SERVER_SENSOR_EP), &server_ep);
+
+        // Osserva la risorsa temperatura
+        printf("[climateActuator] Osservazione /predict-temp\n");
+        observee = coap_obs_request_registration( &server_ep,   //(const uip_ipaddr_t *)NULL, UIP_HTONS(5683),
+                                           "/predict-temp",
+                                           temp_notification_handler,
+                                           NULL);
+        // if per evitare warning dovuto a variabile non usata
+        if (observee == NULL) {
+            printf("[climateActuator] Errore registrazione risorsa /predict-temp\n");
+        } else {
+            printf("[climateActuator] Registrazione risorsa /predict-temp avvenuta con successo.\n");
+            LOG_INFO("Token: %02x\n", observee->token[0]);  // o più token se vuoi
+        }
+       
+        while(1) {
+            PROCESS_YIELD();
+        }
+    }
+    PROCESS_END();
+}
+
+static void temp_notification_handler(coap_observee_t *obs, void *notification, coap_notification_flag_t flag){
+    LOG_INFO("[climateActuator] Callback notifica ricevuta\n");
+    const uint8_t *payload = NULL;
+    LOG_INFO("[climateActuator] Ricevuta notifica con flag = %d\n", flag);
+    if(notification && flag == NOTIFICATION_OK){
+        LOG_INFO("[climateActuator] Notifica valida, parsing payload...\n");
+        int len = coap_get_payload((coap_message_t *)notification, &payload); //cast necessario in quanto notification è di tipo void*
+        if (len > 0 && payload != NULL){
+            //float temp_value;
+            sscanf((const char *)payload, "%f", &temp_value);
+            printf("[climateActuator] Temperatura ricevuta: %.2f\n", temp_value);
+            aggiorna_stato_attuatore();
+        } else {
+            LOG_WARN("[climateActuator] Payload nullo o lunghezza 0\n");
+        }
+    }else if(flag == 4) {
+        LOG_WARN("Osservazione è stata cancellata!\n");
+         /* Riavvio osservazione
+        coap_endpoint_t ep;
+        coap_endpoint_parse(SERVER_SENSOR_EP, strlen(SERVER_SENSOR_EP), &ep);
+        coap_obs_request_registration(&ep, "/predict-temp", temp_notification_handler, NULL);
+        */
     } else {
-      LOG_ERR("Registrazione fallita dopo 3 tentativi\n");
+        LOG_WARN("Notifica non OK, flag: %d\n", flag);
     }
-  }
 }
+static void aggiorna_stato_attuatore(){
+     LOG_INFO("[climateActuator] Aggiorno stato attuatore...\n");
 
-// Handler per ottenere IP del sensore (GET)
-void get_temp_handler(coap_message_t *response) {
-    if(response == NULL) {
-        printf("Errore: risposta nulla alla richiesta GET per ip temperatura\n");
+    if (shutdown_flag) {
+        leds_off(LEDS_ALL);
+        printf("[climateActuator] Shutdown attivo. Nessuna azione.\n");
         return;
-      }
-      
-  const uint8_t *payload;
-  int len = coap_get_payload(response, &payload);
-  if(len > 0) {
-    char json[len + 1];
-    memcpy(json, payload, len);
-     json[len] = '\0';
-    char ip_raw[48];
-    extract_ip_from_json(json, ip_raw, sizeof(ip_raw));
-    snprintf(ipv6_temp, sizeof(ipv6_temp), "coap://[%s]:5683", ip_raw);
-    printf("IP temperatura ricevuto: %s\n", ipv6_temp);
-  }else{
-    printf("Errore nella risposta del server per l'IP del sensore temperatura\n");
-  }
-}
+        }
+        leds_off(LEDS_ALL);
 
-// Handler per notifiche osservazione temperatura
-static void temp_notification_handler(coap_observee_t *obs, void *notification, coap_notification_flag_t flag) {
-    if(notification == NULL) {
-        printf("[ClimateActuator] Notifica nulla temperatura ricevuta\n");
-        return;
-    }
-  const uint8_t *payload;
-  if(notification && coap_get_payload(notification, &payload) > 0) {
-    sscanf((const char *)payload, "%f", &temp_value);
-    printf("[ClimateActuator] Temperatura: %.2f\n", temp_value);
-    aggiorna_stato_attuatore();
-  }
-}
-
-// Logica di attivazione LED in base alla temperatura
-static void aggiorna_stato_attuatore() {
-  if (shutdown_flag) {
-    leds_off(LEDS_ALL);
-    printf("[climateActuator] Shutdown attivo\n");
-    return;
-  }
-
-  leds_off(LEDS_ALL);
-  if (fabs(temp_value - threshold_temp) <= 0.2) {
-    leds_on(LEDS_GREEN);
-    printf("Comfort (verde)\n");
-  } else if (temp_value < threshold_temp) {
-    leds_on(LEDS_RED);
-    printf("Riscaldamento (rosso)\n");
-  } else {
-    leds_on(LEDS_BLUE);
-    printf("Raffreddamento (blu)\n");
-  }
-}
-
-PROCESS_THREAD(climate_actuator, ev, data)
-{
-  //static int pressed = 0;
-  static coap_observee_t *observee = NULL;
-  static coap_endpoint_t ep_temp;
-
-  PROCESS_BEGIN();
-
-  coap_endpoint_parse(SERVER_EP, strlen(SERVER_EP), &server_ep);
-
- //POST per registrazione
-   while(!registered && max_registration_retry > 0) {
-    // Attesa pressione del bottone
-    LOG_INFO("Attendere pressione bottone...\n");
-    PROCESS_WAIT_EVENT_UNTIL(ev == button_hal_press_event);
-    LOG_INFO("Bottone premuto. Inizio registrazione\n");
-
-
-    coap_init_message(request, COAP_TYPE_CON, COAP_POST, 0);
-    coap_set_header_uri_path(request, REGISTRATION_URI);
-    coap_set_payload(request, (uint8_t *)NODE_JSON, strlen(NODE_JSON));
-  
-    COAP_BLOCKING_REQUEST(&server_ep, request, registration_handler);
-  
-    /*if(!registered && max_registration_retry > 0) {
-      etimer_set(&retry_timer, CLOCK_SECOND * 5);
-      PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&retry_timer));
-    }*/
-  }
-  // se registrazione fallita, esci
-  if(registered) {
-    LOG_INFO("Conferma registrazione avvenuta con successo\n");
-  } else {
-    LOG_ERR("Registrazione fallita dopo 3 tentativi\n");
-    PROCESS_EXIT();
-  }
-
-  /*
-   coap_activate_resource(&res_threshold_temp, "threshold-temp");
-  coap_activate_resource(&res_shutdown, "shutdown");
-  */
- 
-  coap_init_message(request, COAP_TYPE_CON, COAP_GET, 0);
-  coap_set_header_uri_path(request, REGISTRATION_URI);
-  coap_set_header_uri_query(request, "type=temperature");
-  COAP_BLOCKING_REQUEST(&server_ep, request, get_temp_handler);
-
-  //coap_activate_resource(&res_threshold_temp, "threshold-temp");
-  //coap_activate_resource(&res_shutdown, "shutdown");
-
-  coap_endpoint_parse(ipv6_temp, strlen(ipv6_temp), &ep_temp);
-  observee = coap_obs_request_registration(&ep_temp, "predict-temp", temp_notification_handler, NULL);
-
-  if(observee == NULL) {
-    printf("Errore osservazione /predict-temp\n");
-  } else {
-    printf("Registrato su /predict-temp\n");
-  }
-
-  while(1) {
-    PROCESS_YIELD();
-  }
-
-  PROCESS_END();
+        if (fabs(temp_value - threshold_temp) <= 0.2) {
+            leds_on(LEDS_GREEN);
+            printf("[climateActuator] Comfort (verde).\n");
+        } else if (temp_value < threshold_temp) {
+            leds_on(LEDS_RED);
+            printf("[climateActuator] Riscaldamento (rosso).\n");
+        } else {
+            leds_on(LEDS_BLUE);
+            printf("[climateActuator] Raffreddamento (blu).\n");
+        }
 }
