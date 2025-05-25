@@ -21,7 +21,8 @@
 
 //risorse esterne
 extern coap_resource_t res_predict_power; //osservabile
-//extern coap_resource_t res_monitoring_power;
+extern coap_resource_t res_monitoring_power;
+
 void init_power_samples() {
   for(int i = 0; i < 4; i++) {
     power_samples[i] = (float)(rand() % 2501) / 100.0 + 20.0; //da 20.00 a 45.00 Wh
@@ -101,6 +102,7 @@ PROCESS_THREAD(power_sensor_process, ev, data)
     //coap_engine_init();
     //attivo le risorse
     coap_activate_resource(&res_predict_power, "predict-power");
+    coap_activate_resource(&res_monitoring_power, "monitoring");
     // manca monitoring
 
     etimer_set(&sample_timer, CLOCK_SECOND * 60);      // Generazione campione ogni 1m
@@ -120,6 +122,7 @@ PROCESS_THREAD(power_sensor_process, ev, data)
 
         LOG_INFO("Valori generati: %.2f Wh  [H: %.0f, D: %.0f]\n", power_samples[count],hour, weekday);
         count = (count + 1) % 4; // buffer circolare
+        res_monitoring_power.trigger();
         etimer_reset(&sample_timer);
       }
 

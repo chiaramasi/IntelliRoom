@@ -46,6 +46,9 @@ public class RegistrationActuatorResource extends CoapResource {
             RegistrationManager.getInstance().registerActuator(name, ip);
             System.out.printf("[Actuator] %s registered from %s\n", name, ip);
 
+            // ✅ Inserimento nel database
+            DatabaseManager.insertDevice(name, "actuator", ip);
+
             exchange.respond(CoAP.ResponseCode.CREATED);  //solo conferma
 
         } catch (Exception e) {
