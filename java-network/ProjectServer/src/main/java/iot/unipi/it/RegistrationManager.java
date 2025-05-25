@@ -1,7 +1,7 @@
 package iot.unipi.it;
 
 import java.util.ArrayList;
-import java.util.Collections;
+//import java.util.Collections;
 import java.util.List;
 
  //Singleton che tiene traccia dei dispositivi registrati
@@ -111,7 +111,17 @@ public class RegistrationManager {
         copy.add(d);
     }
     return copy;
-}
+    }
+
+
+    public synchronized List<DeviceRegistration> getActuators() {
+        // Crea una nuova lista e copia i riferimenti ai sensori registrati
+        List<DeviceRegistration> copy = new ArrayList<DeviceRegistration>();
+        for (DeviceRegistration d : actuators) {
+            copy.add(d);
+        }
+        return copy;
+        }
 
 
     /**
