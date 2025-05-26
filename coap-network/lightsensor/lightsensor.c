@@ -100,6 +100,8 @@ PROCESS_THREAD(light_sensor_process, ev, data)
     LOG_INFO("Risorse attivate\n");
 
     etimer_set(&sample_timer, CLOCK_SECOND * 20);
+    //inizializzo variabile current lux
+    current_lux = 100 + (random_rand() % 900); // tra 100 e 1000
 
     while(1) {
       PROCESS_WAIT_EVENT();

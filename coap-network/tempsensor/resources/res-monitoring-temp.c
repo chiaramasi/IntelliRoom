@@ -37,6 +37,7 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
            "{\"temp\": %.2f, \"temp_ext\": %.2f, \"humid_ext\": %.2f}",
            temp, temp_ext, humid_ext);*/
 
+  coap_set_header_content_format(response, APPLICATION_JSON);
   memcpy(buffer, msg, strlen(msg));
   coap_set_payload(response, buffer, strlen(msg));
 }

@@ -31,8 +31,8 @@ public class RegistrationActuatorResource extends CoapResource {
                 return;
             }
             //controllo prima se tutti i sensori sono registrati
-            boolean sensorsOk = RegistrationManager.getInstance().allSensorsRegistered();
-            int numSensori = RegistrationManager.getInstance().getSensors().size();
+            boolean sensorsOk = DatabaseManager.allSensorsRegistered();
+            int numSensori = DatabaseManager.countDevicesByType("sensor");
             System.out.println("Sensori registrati: " + numSensori + "/3");
 
             if (!sensorsOk) {
@@ -42,11 +42,10 @@ public class RegistrationActuatorResource extends CoapResource {
             }
 
 
+            //RegistrationManager.getInstance().registerActuator(name, ip);
+            //System.out.printf("[Actuator] %s registered from %s\n", name, ip);
 
-            RegistrationManager.getInstance().registerActuator(name, ip);
-            System.out.printf("[Actuator] %s registered from %s\n", name, ip);
-
-            // ✅ Inserimento nel database
+            //Inserimento nel database
             DatabaseManager.insertDevice(name, "actuator", ip);
 
             exchange.respond(CoAP.ResponseCode.CREATED);  //solo conferma
@@ -60,22 +59,48 @@ public class RegistrationActuatorResource extends CoapResource {
     // GET: fornisce IP dei sensori su richiesta
     @Override
     public void handleGET(CoapExchange exchange) {
+        //nelle richieste ci sarà type, ma il type di un dispositivo è solo sensor o actuator
         try {
             String query = exchange.getRequestOptions().getUriQuery().get(0);  // es. type=light
             String type = query.split("=")[1];
-
-            List<DeviceRegistration> sensors = RegistrationManager.getInstance().getSensors();
             JSONObject json = new JSONObject();
 
-            for (DeviceRegistration s : sensors) {
-                String name = s.getName().toLowerCase();
-                if (type.equals("light") && name.contains("light")) {
-                    json.put("ip", s.getIp()); break;
-                } else if (type.equals("consumption") && name.contains("power")) {
-                    json.put("ip", s.getIp()); break;
-                } else if (type.equals("temperature") && name.contains("temp")) {
-                    json.put("ip", s.getIp()); break;
+            //sensori 
+            if (type.equals("light") || type.equals("consumption") || type.equals("temperature")) {
+                //ritorno solo i sensori
+                List<DeviceRegistration> sensors = DatabaseManager.getDevicesByType("sensor");
+                for (DeviceRegistration s : sensors) {
+                    String name = s.getName().toLowerCase();
+                    if (type.equals("light") && name.contains("light")) {
+                        json.put("ip", s.getIp()); break;
+                    } else if (type.equals("consumption") && name.contains("power")) {
+                        json.put("ip", s.getIp()); break;
+                    } else if (type.equals("temperature") && name.contains("temp")) {
+                        json.put("ip", s.getIp()); break;
+                    }
                 }
+               //attuatori 
+            } else if(type.equals("climate") || type.equals("power")) {
+
+                // Controlla se sono stati registrati tutti gli attuatori
+                if (!DatabaseManager.allActuatorsRegistered()) {
+                    System.err.println("Attuatori non ancora tutti registrati.");
+                    exchange.respond(CoAP.ResponseCode.SERVICE_UNAVAILABLE, "Waiting for all actuators to register");
+                    return;
+                }
+                // Cerca l'attuatore corrispondente al tipo richiesto
+                List<DeviceRegistration> actuators = DatabaseManager.getDevicesByType("actuator");
+                for (DeviceRegistration a : actuators) {
+                    String name = a.getName().toLowerCase();
+                    if (type.equals("climate") && name.contains("climate")) {
+                        json.put("ip", a.getIp()); break;
+                    } else if (type.equals("power") && name.contains("power")) {
+                        json.put("ip", a.getIp()); break;
+                    }
+                }
+            } else {
+                exchange.respond(CoAP.ResponseCode.BAD_REQUEST, "Invalid type");
+                return;
             }
 
             String jsonResponse = json.toJSONString();

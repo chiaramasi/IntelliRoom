@@ -24,7 +24,7 @@ static void res_power_post(coap_message_t *request, coap_message_t *response,
   float nuova;
   if (len > 0 && sscanf((const char *)payload, "%f", &nuova) == 1) {
     threshold_power = nuova;
-    printf("[res-threshold-power] Soglia aggiornata a: %.2f\n", nuova);
+    printf("[res-threshold-power] Soglia aggiornata a: %.2f\n", threshold_power);
     coap_set_status_code(response, CHANGED_2_04);
   } else {
     coap_set_status_code(response, BAD_REQUEST_4_00);
