@@ -21,9 +21,12 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
 {
   char msg[64];
   int index = (count + 3) % 4;  // se count è già stato incrementato
-  snprintf(msg, sizeof(msg), "{\"power\": %.2f}", power_samples[index]);
+  float pwr = power_samples[index]; // ← o dove salvi la previsione
+  snprintf(msg, sizeof(msg), "{\"power\": %.2f}", pwr);
+  // Se vuoi includere anche ora e giorno:
 
   //snprintf(msg, sizeof(msg), "{\"power\": %.2f}", power_samples[(count + 9) % 10]); // ultimo valore
+  coap_set_header_content_format(response, APPLICATION_JSON);
   memcpy(buffer, msg, strlen(msg));
   coap_set_payload(response, buffer, strlen(msg));
 }

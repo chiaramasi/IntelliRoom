@@ -17,11 +17,11 @@
 #define SENSOR_IP_URI "/getSensorIP"
 #define NODE_JSON "{\"name\":\"PowerActuator\",\"type\":\"actuator\",\"status\":\"ready\"}"
 
-/*
-extern coap_resource_t res_shutdown;
+
+//extern coap_resource_t res_shutdown;
 extern coap_resource_t res_threshold_lux;
 extern coap_resource_t res_threshold_power;
-*/
+
 
 PROCESS(power_actuator, "Power Actuator");
 AUTOSTART_PROCESSES(&power_actuator);
@@ -98,11 +98,12 @@ PROCESS_THREAD(power_actuator, ev, data)
     //termino il processo dopo 3 tentativi falliti
     PROCESS_EXIT();
   }
-  /*
+
+  // Attivazione risorse
   coap_activate_resource(&res_threshold_power, "threshold-power");
   coap_activate_resource(&res_threshold_lux, "threshold-lux");
-  coap_activate_resource(&res_shutdown, "shutdown");
-  */
+  //coap_activate_resource(&res_shutdown, "shutdown");
+  
 
   //GET per IP consumo
   coap_init_message(request, COAP_TYPE_CON, COAP_GET, 0);

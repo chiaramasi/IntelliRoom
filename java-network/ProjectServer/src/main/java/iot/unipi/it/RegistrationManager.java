@@ -1,3 +1,4 @@
+/* 
 package iot.unipi.it;
 
 import java.util.ArrayList;
@@ -46,9 +47,7 @@ public class RegistrationManager {
         return instance;
     }
 
-    /**
-     * Registra un sensore solo se il suo indirizzo IP non è già presente.
-     */
+    
     public synchronized void registerSensor(String name, String ip) {
         // Controlla se l’IP è già registrato tra i sensori
         boolean alreadyRegistered = false;
@@ -66,9 +65,7 @@ public class RegistrationManager {
     }
     
 
-    /**
-     * Registra un attuatore solo se il suo indirizzo IP non è già presente.
-     */
+    
     public synchronized void registerActuator(String name, String ip) {
         // Controlla se l’IP è già presente tra gli attuatori
         boolean alreadyRegistered = false;
@@ -87,23 +84,16 @@ public class RegistrationManager {
     
 
 
-    /**
-     * Restituisce true se tutti i sensori richiesti sono stati registrati.
-     */
+
     public synchronized boolean allSensorsRegistered() {
         return sensors.size() >= REQUIRED_SENSORS;
     }
 
-    /**
-     * Restituisce true se tutti gli attuatori richiesti sono stati registrati.
-     */
+    
     public synchronized boolean allActuatorsRegistered() {
         return actuators.size() >= REQUIRED_ACTUATORS;
     }
 
-    /**
-     * Restituisce la lista dei sensori 
-     */
     public synchronized List<DeviceRegistration> getSensors() {
     // Crea una nuova lista e copia i riferimenti ai sensori registrati
     List<DeviceRegistration> copy = new ArrayList<DeviceRegistration>();
@@ -124,12 +114,11 @@ public class RegistrationManager {
         }
 
 
-    /**
-     * Restituisce una stringa con lo stato della registrazione.
-     */
+    
     public synchronized String getStatus() {
         return String.format("Sensors: %d/%d, Actuators: %d/%d",
                 sensors.size(), REQUIRED_SENSORS,
                 actuators.size(), REQUIRED_ACTUATORS);
     }
 }
+*/

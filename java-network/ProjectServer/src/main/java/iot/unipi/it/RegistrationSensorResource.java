@@ -31,17 +31,13 @@ public class RegistrationSensorResource extends CoapResource {
             }
             
             //registro il sensore
-            RegistrationManager.getInstance().registerSensor(name, ip);
+            //RegistrationManager.getInstance().registerSensor(name, ip);
 
-
-
- 
-            System.out.printf("[Sensor] %s (%s) registered from %s with status: %s\n",
-                              name, type, ip, status);
+            //System.out.printf("[Sensor] %s (%s) registered from %s with status: %s\n",name, type, ip, status);
             
-            // ✅ Inserimento nel database
+            // Inserimento nel database
             DatabaseManager.insertDevice(name, "sensor", ip);
-            DatabaseManager.insertDevice(name, "sensor", ip);
+            //DatabaseManager.insertDevice(name, "sensor", ip);
 
             // Avvia observer per ogni tipo di sensore
             switch (name.toLowerCase()) {
