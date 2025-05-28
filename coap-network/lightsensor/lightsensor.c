@@ -21,7 +21,7 @@
 #define NODE_NAME_JSON "{\"name\":\"lightsensor\",\"type\":\"sensor\",\"status\":\"active\"}"
 #define MAX_REGISTRATION_RETRY 3
 
-//extern coap_resource_t res_luminosity;
+extern coap_resource_t res_luminosity;
 extern coap_resource_t res_monitoring_lux;
 
 PROCESS(light_sensor_process, "Light Sensor Node");

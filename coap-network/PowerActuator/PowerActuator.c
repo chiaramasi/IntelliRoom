@@ -58,8 +58,8 @@ static void consumption_notification_handler(coap_observee_t *obs, void *notific
 static void luminosity_notification_handler(coap_observee_t *obs, void *notification, coap_notification_flag_t flag);
 
 static void aggiorna_stato_attuatore();
-static float consumo_previsto = 0;
-static float lux_attuale = 0;
+//static float consumo_previsto = 0;
+//static float lux_attuale = 0;
 static int eco_mode_attivo = 0;
 static int led_giallo_attivo = 0;
 
