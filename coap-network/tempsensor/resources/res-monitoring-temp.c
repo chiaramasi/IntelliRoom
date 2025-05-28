@@ -20,6 +20,7 @@ EVENT_RESOURCE(res_monitoring_temp,
 static void res_get_handler(coap_message_t *request, coap_message_t *response,
                             uint8_t *buffer, uint16_t preferred_size, int32_t *offset)
 {
+  printf("get handler monitoring temp chiamato\n");
   char msg[64];
  
   float temp = temp_samples[(count + 3) % 4]; // ← o dove salvi la previsione
@@ -43,6 +44,7 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
 }
 static void res_event_handler(void)
 {
+  //LOG_INFO("Event handler monitoring temp chiamato\n");
   coap_notify_observers(&res_monitoring_temp);
 }
 

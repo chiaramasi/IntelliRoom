@@ -101,8 +101,8 @@ PROCESS_THREAD(temp_sensor_process, ev, data)
     coap_activate_resource(&res_predict_temp, "predict-temp");
     coap_activate_resource(&res_monitoring_temp, "monitoring");
 
-    etimer_set(&sample_timer, CLOCK_SECOND * 300);      // Generazione campione ogni 5m
-    etimer_set(&inference_timer, CLOCK_SECOND * 600);   // Inferenza ML ogni 10m
+    etimer_set(&sample_timer, CLOCK_SECOND * 30);      // Generazione campione ogni 5m
+    etimer_set(&inference_timer, CLOCK_SECOND * 60);   // Inferenza ML ogni 10m
 
     while(1) {
       PROCESS_WAIT_EVENT();

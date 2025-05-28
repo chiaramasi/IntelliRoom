@@ -82,7 +82,7 @@ void get_temp_handler(coap_message_t *response) {
     snprintf(ipv6_temp, sizeof(ipv6_temp), "coap://[%s]:5683", ip_raw);
     printf("IP temperatura ricevuto: %s\n", ipv6_temp);
   }else{
-    printf("Errore nella risposta del server per l'IP del sensore temperatura\n");
+    printf("Errore nella risposta del server per l'IP del sensore temperatura, len==0\n");
   }
 }
 
@@ -94,8 +94,14 @@ static void temp_notification_handler(coap_observee_t *obs, void *notification, 
     }
   const uint8_t *payload;
   if(notification && coap_get_payload(notification, &payload) > 0) {
-    sscanf((const char *)payload, "%f", &temp_value);
-    printf("[ClimateActuator] Temperatura: %.2f\n", temp_value);
+    printf("[ClimateActuator] Payload ricevuto: %s\n", (const char *)payload);
+    int temp_int=0;
+    //ricevo intero
+    sscanf((const char *)payload, "%d", &temp_int);
+    //converto in float 
+    temp_value=temp_int / 100.0f;
+    printf("[ClimateActuator] Valore intero ricevuto: %d\n", temp_int);
+    printf("[ClimateActuator] Temperatura convertita: %.2f\n", temp_value);
     aggiorna_stato_attuatore();
   }
 }
@@ -103,12 +109,18 @@ static void temp_notification_handler(coap_observee_t *obs, void *notification, 
 // Logica di attivazione LED in base alla temperatura
 static void aggiorna_stato_attuatore() {
   if (shutdown_flag) {
-    leds_off(LEDS_ALL);
+    leds_off(LEDS_GREEN);
+    leds_off(LEDS_RED);
+    leds_off(LEDS_YELLOW);
+    leds_off(LEDS_BLUE);
     printf("[climateActuator] Shutdown attivo\n");
     return;
   }
-
-  leds_off(LEDS_ALL);
+  //disattivo tutti i led
+  leds_off(LEDS_GREEN);
+  leds_off(LEDS_RED);
+  leds_off(LEDS_YELLOW);
+  leds_off(LEDS_BLUE);
   if (fabs(temp_value - threshold_temp) <= 0.2) {
     leds_on(LEDS_GREEN);
     printf("Comfort (verde)\n");
