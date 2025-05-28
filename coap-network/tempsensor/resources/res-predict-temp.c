@@ -43,15 +43,16 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
     //start_time = clock_time();
     float prediction = predict_temperature(input, temp_ext, humid_ext);
     //end_time = clock_time();
+    int prediction_int = (int)(prediction * 100);
 
     //LOG_INFO("Tempo di esecuzione predizione: %lu ticks\n", (unsigned long)(end_time - start_time));
     //LOG_INFO("Tempo in secondi: %lu s\n", (unsigned long)(end_time - start_time) / CLOCK_SECOND);
 
     LOG_INFO("Previsione temperatura effettuata\n");
-    LOG_INFO("Temperature prediction: %.2f C\n", prediction);
+    LOG_INFO("Temperature prediction *100: %d\n", prediction_int);
 
     // Prepara il payload della risposta
-    len = snprintf(msg, sizeof(msg), "%.2f", prediction);
+    len = snprintf(msg, sizeof(msg), "%d", prediction_int);
 
 
     //eventuale gestione errori:

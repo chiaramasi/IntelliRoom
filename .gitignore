@@ -52,3 +52,11 @@ Mkfile.old
 dkms.conf
 
 **/run/*.jar
+
+*.zip
+*.hex
+*.elf
+*.bin
+*.dfu
+*.nrf52840
+*.i16hex
