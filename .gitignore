@@ -60,3 +60,4 @@ dkms.conf
 *.dfu
 *.nrf52840
 *.i16hex
+rpl-border-router/build/nrf52840/dongle/nrf52840_dfu_image.zip

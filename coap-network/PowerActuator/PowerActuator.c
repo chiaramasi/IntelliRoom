@@ -34,6 +34,8 @@ static char ipv6_consumo[100];
 static char ipv6_lux[100];
 static int max_registration_retry = 3;
 
+static float pwr_value = 0; // Valore di potenza previsto
+static float lux_value = 0; // Valore di luminosità attuale
 
 void extract_ip_from_json(const char *json, char *dest, size_t size) {
   if(json == NULL || dest == NULL || size == 0) return;
@@ -56,8 +58,8 @@ static void consumption_notification_handler(coap_observee_t *obs, void *notific
 static void luminosity_notification_handler(coap_observee_t *obs, void *notification, coap_notification_flag_t flag);
 
 static void aggiorna_stato_attuatore();
-static float consumo_previsto = 0;
-static float lux_attuale = 0;
+//static float consumo_previsto = 0;
+//static float lux_attuale = 0;
 static int eco_mode_attivo = 0;
 static int led_giallo_attivo = 0;
 
@@ -130,9 +132,9 @@ PROCESS_THREAD(power_actuator, ev, data)
     printf("Registrato su /predict-power\n");
   }
   if(obs_l == NULL) {
-    printf("Errore osservazione /luminosity\n");
+    printf("Errore osservazione /monitoring\n");
   } else {
-    printf("Registrato su /luminosity\n");
+    printf("Registrato su /monitoring\n");
   }
 
 
@@ -210,12 +212,30 @@ static void consumption_notification_handler(coap_observee_t *obs, void *notific
     printf("Notifica nulla consumo  ricevuta\n");
     return;
   }
+ 
   const uint8_t *payload;
+
   if(notification && coap_get_payload(notification, &payload) > 0) {
-    sscanf((const char *)payload, "%f", &consumo_previsto);
-    printf("Notifica consumo: %.2f\n", consumo_previsto);
+    printf("[PowerActuator] Payload predict-pwr ricevuto: %s\n", (const char *)payload);
+    int pwr_int=0;
+    //ricevo intero
+    sscanf((const char *)payload, "%d", &pwr_int);
+    //converto in float
+    pwr_value=pwr_int / 100.0f;
+    printf("[PowerActuator] Valore intero pwr ricevuto: %d\n", pwr_int);
+    printf("[PowerActuator] Consumo convertito: %.2f\n", pwr_value);
     aggiorna_stato_attuatore();
   }
+
+/*
+  int power_i = 0, power_d = 0;
+  if (sscanf((const char *)payload, "{\"power_int\": %d, \"power_dec\": %d}", &power_i, &power_d) == 2) {
+    consumo_previsto = power_i + (power_d / 100.0f);
+    printf("Notifica consumo: %.2f\n", consumo_previsto);
+    aggiorna_stato_attuatore();
+  } else {
+    printf("Errore parsing JSON consumo: %s\n", (const char *)payload);
+  }*/
 }
 
 static void luminosity_notification_handler(coap_observee_t *obs, void *notification, coap_notification_flag_t flag) {
@@ -224,13 +244,30 @@ static void luminosity_notification_handler(coap_observee_t *obs, void *notifica
     return;
   }
   const uint8_t *payload;
-  if(notification && coap_get_payload(notification, &payload) > 0) {
-    sscanf((const char *)payload, "%f", &lux_attuale);
-    printf("Notifica lux: %.2f\n", lux_attuale);
-    aggiorna_stato_attuatore();
-  }
-}
 
+  if(notification && coap_get_payload(notification, &payload) > 0) {
+    printf("[PowerActuator] Payload  luminosity ricevuto: %s\n", (const char *)payload);
+     int lux_int=0;
+     //ricevo intero
+    sscanf((const char *)payload, "%d", &lux_int);
+    //converto in float
+    lux_value=lux_int / 100.0f;
+    printf("[PowerActuator] Valore intero lux ricevuto: %d\n", lux_int);
+    printf("[PowerActuator] Luminosità convertita: %.2f\n", lux_value);
+    aggiorna_stato_attuatore();
+     
+     
+     
+     /*
+    if (sscanf((const char *)payload, "{\"lux\": %f}", &lux_temp) == 1) {
+      lux_attuale = lux_temp; /// 100.0f;  // Converti se il JSON è "fixed-point"
+      printf("Notifica lux: %.2f\n", lux_attuale);
+      aggiorna_stato_attuatore();
+    } else {
+      printf("Errore parsing JSON lux: %s\n", (const char *)payload);
+    }*/
+}
+}
 // ---------- LOGICA ATTUATORE ----------
 static void aggiorna_stato_attuatore() {
   if(shutdown_flag) {
@@ -239,7 +276,7 @@ static void aggiorna_stato_attuatore() {
     return;
   }
 
-  if (consumo_previsto > threshold_power) {
+  if ( pwr_value > threshold_power) {
     if (!eco_mode_attivo) {
       eco_mode_attivo = 1;
       printf("Eco-mode attivo\n");
@@ -249,7 +286,7 @@ static void aggiorna_stato_attuatore() {
     printf("Eco-mode disattivato\n");
   }
 
-  if (lux_attuale > threshold_lux) {
+  if (lux_value > threshold_lux) {
     led_giallo_attivo = 0;
     printf("Spegni luci (lux alto)\n");
   } else {

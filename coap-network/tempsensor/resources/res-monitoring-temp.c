@@ -22,8 +22,8 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
 {
   printf("get handler monitoring temp chiamato\n");
   char msg[64];
- 
-  float temp = temp_samples[(count + 3) % 4]; // ← o dove salvi la previsione
+  int index = (count +3)%4;
+  float temp = temp_samples[index]; // ← o dove salvi la previsione
   // usa temp_ext e humid_ext da glob_var.h
 
   int temp_int = (int)(temp * 100);

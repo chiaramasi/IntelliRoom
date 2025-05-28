@@ -115,7 +115,8 @@ PROCESS_THREAD(temp_sensor_process, ev, data)
         temp_ext = (float)(rand() % 301) / 10.0 + 10.0;   // da 10.0 a 40.0 gradi celsius
         humid_ext = (float)(rand() % 61) + 30.0;          // da 30.0 a 90.0 % di umidità
 
-        LOG_INFO("Valori generati: T_int; %.2f C, T_ext: %.0f, H_ext: %.0f\n", temp_samples[count],temp_ext, humid_ext);
+        printf("Valori generati: T_int; %.2f C, T_ext: %.0f, H_ext: %.0f\n", temp_samples[count],temp_ext, humid_ext);
+        
         count = (count + 1) % 4; // buffer circolare
         res_monitoring_temp.trigger();
         etimer_reset(&sample_timer);
