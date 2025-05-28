@@ -21,7 +21,7 @@
 #define NODE_NAME_JSON "{\"name\":\"lightsensor\",\"type\":\"sensor\",\"status\":\"active\"}"
 #define MAX_REGISTRATION_RETRY 3
 
-extern coap_resource_t res_luminosity;
+//extern coap_resource_t res_luminosity;
 extern coap_resource_t res_monitoring_lux;
 
 PROCESS(light_sensor_process, "Light Sensor Node");
@@ -114,8 +114,11 @@ PROCESS_THREAD(light_sensor_process, ev, data)
 
       if (etimer_expired(&sample_timer)) {
         current_lux = 100 + (random_rand() % 900); // tra 100 e 1000
-        LOG_INFO("Current luminosity: %.1f lux\n", current_lux);
-        res_luminosity.trigger();
+        int lux_int = (int) current_lux;
+        int lux_dec = (int)(current_lux * 100) % 100;
+
+        LOG_INFO("Current luminosity: %d.%02d lux\n", lux_int, lux_dec);
+        //res_luminosity.trigger();
         res_monitoring_lux.trigger();
         etimer_reset(&sample_timer);
       }

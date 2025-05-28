@@ -120,7 +120,11 @@ PROCESS_THREAD(power_sensor_process, ev, data)
         hour = (float)(rand() % 24); // ora
         weekday = (float)(rand() % 7);  // giorno
 
-        LOG_INFO("Valori generati: %.2f Wh  [H: %.0f, D: %.0f]\n", power_samples[count],hour, weekday);
+        int power_int = (int) power_samples[count];
+        int power_dec = (int)(power_samples[count] * 100) % 100;
+        LOG_INFO("Valori generati: %d.%02d Wh\n", power_int, power_dec);
+
+        //LOG_INFO("Valori generati: %.2f Wh  [H: %.0f, D: %.0f]\n", power_samples[count],hour, weekday);
         count = (count + 1) % 4; // buffer circolare
         res_monitoring_power.trigger();
         etimer_reset(&sample_timer);

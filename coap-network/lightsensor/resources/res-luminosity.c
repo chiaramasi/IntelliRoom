@@ -29,7 +29,10 @@ EVENT_RESOURCE(res_luminosity,
 static void res_get_handler(coap_message_t *request, coap_message_t *response,
                             uint8_t *buffer, uint16_t preferred_size, int32_t *offset) {
 
-  int length = snprintf((char *)buffer, preferred_size, "%.1f", current_lux);
+  printf("GET handler luminosity chiamato\n");
+  int lux_int = (int) (current_lux*100);
+
+  int length = snprintf((char *)buffer, preferred_size, "%d", lux_int);
 
   //controlli per sicurezza aggiuntiva
   if (length < 0) {

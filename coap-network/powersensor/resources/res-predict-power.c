@@ -42,18 +42,36 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
     //start_time = clock_time();
     float prediction = predict_consumption(input, hour, weekday);
     //end_time = clock_time();
+    int prediction_int= (int)(prediction * 100); // Conversione in fixed-point (esempio: 27.35 → 2735)
 
 
    // LOG_INFO("Tempo di esecuzione predizione: %lu ticks\n", (unsigned long)(end_time - start_time));
     //LOG_INFO("Tempo in secondi: %lu s\n", (unsigned long)(end_time - start_time) / CLOCK_SECOND);
 
     LOG_INFO("Previsione consumo effettuata\n");
+    LOG_INFO("Previsione Intera: %d\n", prediction_int);
     LOG_INFO("Power prediction: %.2f Wh\n", prediction);
 
+    
+
     // Prepara il payload della risposta
-    len = snprintf(msg, sizeof(msg), "%.2f", prediction);
+    len = snprintf(msg, sizeof(msg), "%d", prediction_int);
 
+    /*
+    // Conversione del valore in fixed-point (evita i float nei payload)
+    int pred_int = (int)(prediction * 100);  // esempio: 27.35 → 2735
 
+    // Creazione payload JSON
+    len = snprintf(msg, sizeof(msg), "{\"power\": %d}", pred_int);
+
+    */
+  /*  
+    //NUOVO
+    int power_int = (int)prediction;
+    int power_dec = (int)(prediction * 100) % 100;
+
+    len = snprintf(msg, sizeof(msg), "{\"power\": %d.%02d}", power_int, power_dec);
+*/
     //eventuale gestione errori:
     // Controlla se la lunghezza del messaggio è valida
     if (len < 0 || len >= sizeof(msg)) {
@@ -71,7 +89,7 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
 
     // Copia il messaggio nel buffer e imposta il payload
     memcpy(buffer, msg, len);
-    coap_set_header_content_format(response, TEXT_PLAIN);
+    coap_set_header_content_format(response, APPLICATION_JSON);
     coap_set_header_etag(response, (uint8_t *)&len, 1);
     coap_set_payload(response, (uint8_t *)buffer, len);
     LOG_INFO("teoricamente ho inviato predizione, get handler terminato\n");

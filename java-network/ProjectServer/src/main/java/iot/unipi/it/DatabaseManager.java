@@ -35,7 +35,7 @@ class DeviceRegistration {
 
 public class DatabaseManager {
        // Numero minimo richiesto di dispositivi
-       private static final int REQUIRED_SENSORS = 3;
+       private static final int REQUIRED_SENSORS = 2;
        private static final int REQUIRED_ACTUATORS = 2;
 
     private static final String JDBC_URL = "jdbc:mysql://localhost:3306/";
@@ -194,7 +194,7 @@ public class DatabaseManager {
 
 
     public static boolean allSensorsRegistered() {
-        return countDevicesByType("sensor") == REQUIRED_SENSORS;
+        return countDevicesByType("sensor") >= REQUIRED_SENSORS;
     }
     
     public static boolean allActuatorsRegistered() {
