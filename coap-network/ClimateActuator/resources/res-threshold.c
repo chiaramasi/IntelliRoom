@@ -18,11 +18,10 @@ static void res_post_handler(coap_message_t *request, coap_message_t *response,
 {
   const uint8_t *payload = NULL;
   int len = coap_get_payload(request, &payload);
-  float nuova_soglia;
-
-  if (len > 0 && sscanf((const char *)payload, "%f", &nuova_soglia) == 1) {
-    threshold_temp = nuova_soglia;
-    printf("[res-threshold-temp] Soglia aggiornata: %.2f\n", threshold_temp);
+  int intero;
+  if (len > 0 && sscanf((const char *)payload, "%d", &intero) == 1) {
+    threshold_temp = intero / 100.0f; // Convert to float for the threshold
+    printf("[res-threshold-temp] Soglia aggiornata a: %.2f (da intero: %d)\n", threshold_temp, intero);
     coap_set_status_code(response, CHANGED_2_04);
   } else {
     coap_set_status_code(response, BAD_REQUEST_4_00);

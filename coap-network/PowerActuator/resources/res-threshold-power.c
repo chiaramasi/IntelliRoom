@@ -21,10 +21,10 @@ static void res_power_post(coap_message_t *request, coap_message_t *response,
 {
   const uint8_t *payload = NULL;
   int len = coap_get_payload(request, &payload);
-  float nuova;
-  if (len > 0 && sscanf((const char *)payload, "%f", &nuova) == 1) {
-    threshold_power = nuova;
-    printf("[res-threshold-power] Soglia aggiornata a: %.2f\n", threshold_power);
+  int intero;
+  if (len > 0 && sscanf((const char *)payload, "%d", &intero) == 1) {
+    threshold_power = intero/ 100.0f; // Converto a float per la soglia
+    printf("[res-threshold-power] Soglia aggiornata a: %.2f (da intero: %d)\n", threshold_power, intero);
     coap_set_status_code(response, CHANGED_2_04);
   } else {
     coap_set_status_code(response, BAD_REQUEST_4_00);

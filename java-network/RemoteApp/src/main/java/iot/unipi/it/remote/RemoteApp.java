@@ -12,9 +12,9 @@ import org.eclipse.californium.core.coap.MediaTypeRegistry;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 
-import iot.unipi.it.remote.RemoteApp.LightSensorHandler;
+/*import iot.unipi.it.remote.RemoteApp.LightSensorHandler;
 import iot.unipi.it.remote.RemoteApp.PowerSensorHandler;
-import iot.unipi.it.remote.RemoteApp.TempSensorHandler;
+import iot.unipi.it.remote.RemoteApp.TempSensorHandler;*/
 
 import org.eclipse.californium.core.CoapHandler;
 import org.eclipse.californium.core.CoapObserveRelation;
@@ -86,9 +86,22 @@ public class RemoteApp {
             return;
         }
 
-        System.out.print("Enter new threshold value: ");
-        int threshold = scanner.nextInt();
-        scanner.nextLine();
+        float thresholdFloat = -1f;
+        while (thresholdFloat <= 0f) {
+            System.out.print("Enter new threshold value (> 0): ");
+            if (scanner.hasNextFloat()) {
+                thresholdFloat = scanner.nextFloat();
+                scanner.nextLine(); // consuma newline
+                if (thresholdFloat <= 0f) {
+                    System.out.println("The value must be greater than zero.");
+                }
+            } else {
+                System.out.println("Invalid input. Please enter a numeric value.");
+                scanner.nextLine(); // scarta input errato
+            }
+        }
+    
+        int threshold = (int)(thresholdFloat * 100);
 
         String uri = "coap://[" + ip + "]:5683/" + resourcePath;
         CoapClient client = new CoapClient(uri);
@@ -182,9 +195,9 @@ public static class LightSensorHandler implements CoapHandler {
     public void onLoad(CoapResponse response) {
         try {
             String payload = response.getResponseText();
-            payload = normalizeDecimalCommas(payload);
+            //payload = normalizeDecimalCommas(payload);
             JSONObject json = (JSONObject) new JSONParser().parse(payload);
-            float lux = Float.parseFloat(json.get("lux").toString());
+            float lux = Float.parseFloat(json.get("lux").toString())/ 100.0f;
             System.out.println("[lightSensor] Lux: " + lux);
         } catch (Exception e) {
             System.err.println("[lightSensor] Parsing failed: " + e.getMessage());
@@ -206,9 +219,9 @@ public static class PowerSensorHandler implements CoapHandler {
     public void onLoad(CoapResponse response) {
         try {
             String payload = response.getResponseText();
-            payload = normalizeDecimalCommas(payload);
+            //payload = normalizeDecimalCommas(payload);
             JSONObject json = (JSONObject) new JSONParser().parse(payload);
-            float power = Float.parseFloat(json.get("power").toString());
+            float power = Float.parseFloat(json.get("power").toString())/ 100.0f;
             System.out.println("[powerSensor] Power: " + power);
         } catch (Exception e) {
             System.err.println("[powerSensor] Parsing failed: " + e.getMessage());
