@@ -10,8 +10,9 @@
 static void res_power_get(coap_message_t *request, coap_message_t *response,
                           uint8_t *buffer, uint16_t preferred_size, int32_t *offset)
 {
+  int pot_int=(int)(threshold_power*100);
   int len = snprintf((char *)buffer, preferred_size,
-                     "Power threshold: %.2f", threshold_power);
+                     "%d", pot_int);
   coap_set_header_content_format(response, TEXT_PLAIN);
   coap_set_payload(response, buffer, len);
 }
