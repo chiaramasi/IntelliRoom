@@ -198,7 +198,7 @@ public class DatabaseManager {
     }
     
     public static boolean allActuatorsRegistered() {
-        return countDevicesByType("actuator") == REQUIRED_ACTUATORS;
+        return countDevicesByType("actuator") >= REQUIRED_ACTUATORS;
     }
     
 

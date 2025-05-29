@@ -47,7 +47,6 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
   }
 
 
-
   coap_set_header_content_format(response, TEXT_PLAIN);
   coap_set_payload(response, buffer, length);
   

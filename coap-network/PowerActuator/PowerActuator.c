@@ -275,7 +275,13 @@ static void aggiorna_stato_attuatore() {
     printf("Shutdown attivo\n");
     return;
   }
-
+ //disattivo tutti i led
+  leds_off(LEDS_GREEN);
+  leds_off(LEDS_RED);
+  leds_off(LEDS_YELLOW);
+  leds_off(LEDS_BLUE);
+  
+  // Valori
   if ( pwr_value > threshold_power) {
     if (!eco_mode_attivo) {
       eco_mode_attivo = 1;
@@ -295,9 +301,11 @@ static void aggiorna_stato_attuatore() {
   }
 
   if (eco_mode_attivo) {
-    leds_off(LEDS_GREEN); leds_on(LEDS_RED);
+    leds_off(LEDS_GREEN); 
+    leds_on(LEDS_RED);
   } else {
-    leds_off(LEDS_RED); leds_on(LEDS_GREEN);
+    leds_off(LEDS_RED);
+     leds_on(LEDS_GREEN);
   }
 
   if (led_giallo_attivo) {

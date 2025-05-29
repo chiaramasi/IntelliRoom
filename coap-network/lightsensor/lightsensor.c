@@ -118,7 +118,7 @@ PROCESS_THREAD(light_sensor_process, ev, data)
         int lux_dec = (int)(current_lux * 100) % 100;
 
         LOG_INFO("Current luminosity: %d.%02d lux\n", lux_int, lux_dec);
-        //res_luminosity.trigger();
+        res_luminosity.trigger();
         res_monitoring_lux.trigger();
         etimer_reset(&sample_timer);
       }
