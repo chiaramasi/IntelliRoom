@@ -18,9 +18,7 @@
 #define SENSOR_URI "/getSensorIP"
 #define NODE_JSON "{\"name\":\"ClimateActuator\",\"type\":\"actuator\",\"status\":\"ready\"}"
 
-//extern coap_resource_t res_shutdown;
 extern coap_resource_t res_threshold_temp;
-
 
 PROCESS(climate_actuator, "Climate Actuator Process");
 AUTOSTART_PROCESSES(&climate_actuator);
@@ -54,7 +52,7 @@ void registration_handler(coap_message_t *response) {
     registered = 1;
   } else {
     LOG_ERR("Registrazione fallita\n");
-    max_registration_retry--;  // Decrementa il contatore
+    max_registration_retry--;  
 
     if(max_registration_retry > 0) {
       LOG_WARN("Riprovare registrazione... Tentativi rimasti: %d\n", max_registration_retry);
@@ -108,19 +106,13 @@ static void temp_notification_handler(coap_observee_t *obs, void *notification, 
 
 // Logica di attivazione LED in base alla temperatura
 static void aggiorna_stato_attuatore() {
-  if (shutdown_flag) {
-    leds_off(LEDS_GREEN);
-    leds_off(LEDS_RED);
-    leds_off(LEDS_YELLOW);
-    leds_off(LEDS_BLUE);
-    printf("[climateActuator] Shutdown attivo\n");
-    return;
-  }
+  
   //disattivo tutti i led
   leds_off(LEDS_GREEN);
   leds_off(LEDS_RED);
   leds_off(LEDS_YELLOW);
   leds_off(LEDS_BLUE);
+
   if (fabs(temp_value - threshold_temp) <= 0.2) {
     leds_on(LEDS_GREEN);
     printf("Comfort (verde)\n");
@@ -135,7 +127,7 @@ static void aggiorna_stato_attuatore() {
 
 PROCESS_THREAD(climate_actuator, ev, data)
 {
-  //static int pressed = 0;
+  
   static coap_observee_t *observee = NULL;
   static coap_endpoint_t ep_temp;
 
@@ -157,10 +149,6 @@ PROCESS_THREAD(climate_actuator, ev, data)
   
     COAP_BLOCKING_REQUEST(&server_ep, request, registration_handler);
   
-    /*if(!registered && max_registration_retry > 0) {
-      etimer_set(&retry_timer, CLOCK_SECOND * 5);
-      PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&retry_timer));
-    }*/
   }
   // se registrazione fallita, esci
   if(registered) {
@@ -171,9 +159,7 @@ PROCESS_THREAD(climate_actuator, ev, data)
   }
 
   
-    coap_activate_resource(&res_threshold_temp, "threshold-temp");
-  //coap_activate_resource(&res_shutdown, "shutdown");
-
+  coap_activate_resource(&res_threshold_temp, "threshold-temp");
  
   coap_init_message(request, COAP_TYPE_CON, COAP_GET, 0);
   coap_set_header_uri_path(request, REGISTRATION_URI);

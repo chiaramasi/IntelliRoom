@@ -39,8 +39,16 @@ public class Observer implements Runnable {
 
                             JSONParser parserL = new JSONParser();
                             JSONObject jsonL = (JSONObject) parserL.parse(payload);
-                            float lux = Float.parseFloat(jsonL.get("lux").toString());
-                            DatabaseManager.insertLightSensorData(lux);
+                            Object rawL = jsonL.get("lux");
+                            System.out.println("[DEBUG] Valore 'lux raw: " + rawL);
+
+                            if (rawL != null) {
+                                float lux = Float.parseFloat(jsonL.get("lux").toString())/100.0f;
+                                System.out.println("[DEBUG] Valore 'lux' convertito, inserisco in DB: " + lux);
+                                DatabaseManager.insertLightSensorData(lux);
+                            } else {
+                                System.err.println("[ERROR] Campo 'lux' mancante nel JSON!");
+                            }
                             break;
 
                         case "powerSensor":
@@ -54,8 +62,8 @@ public class Observer implements Runnable {
                             System.out.println("[DEBUG] Valore 'power' raw: " + raw);
 
                             if (raw != null) {
-                                float power = Float.parseFloat(raw.toString());
-                                System.out.println("[DEBUG] Valore 'power' convertito: " + power);
+                                float power = Float.parseFloat(jsonP.get("power").toString())/100.0f;
+                                System.out.println("[DEBUG] Valore 'power' convertito, inserisco in DB: " + power);
                                 DatabaseManager.insertPowerSensorData(power);
                             } else {
                                 System.err.println("[ERROR] Campo 'power' mancante nel JSON!");
