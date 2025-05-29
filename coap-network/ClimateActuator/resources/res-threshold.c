@@ -7,8 +7,9 @@
 static void res_get_handler(coap_message_t *request, coap_message_t *response,
                             uint8_t *buffer, uint16_t preferred_size, int32_t *offset)
 {
+  int t_int = (int)(threshold_temp * 100); // Convert to integer representation
   int len = snprintf((char *)buffer, preferred_size,
-                     "Threshold: %.2f", threshold_temp);
+                     "%d", t_int);
   coap_set_header_content_format(response, TEXT_PLAIN);
   coap_set_payload(response, buffer, len);
 }

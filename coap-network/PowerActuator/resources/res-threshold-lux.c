@@ -5,13 +5,13 @@
 #include "coap-engine.h"
 #include <stdio.h>
 #include "../global_variables/glob_var.h"
-//extern float *get_threshold_lux_ptr();
 
 static void res_lux_get(coap_message_t *request, coap_message_t *response,
                         uint8_t *buffer, uint16_t preferred_size, int32_t *offset)
 {
+  int lux_int = (int)(threshold_lux * 100);
   int len = snprintf((char *)buffer, preferred_size,
-                     "Lux threshold: %.2f", threshold_lux);
+                     "%d", lux_int);
   coap_set_header_content_format(response, TEXT_PLAIN);
   coap_set_payload(response, buffer, len);
 }

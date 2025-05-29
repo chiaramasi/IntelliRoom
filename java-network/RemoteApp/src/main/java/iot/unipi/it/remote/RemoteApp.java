@@ -35,7 +35,10 @@ public class RemoteApp {
             System.out.println("3. Change PowerActuator LIGHT threshold");
             System.out.println("4. Monitor all sensors in real time");
             System.out.println("5. Show all registered devices");
-            System.out.println("6. Exit");
+            System.out.println("6. Show ClimateActuator threshold");
+            System.out.println("7. Show PowerActuator CONSUMPTION threshold");
+            System.out.println("8. Show PowerActuator LIGHT threshold");
+            System.out.println("9. Exit");
             System.out.print("Select an option: ");
 
             try {
@@ -63,12 +66,23 @@ public class RemoteApp {
 					showAllDevices();
 					 break;
 
-                    case 6 : {
-                        System.out.println("Exiting...");
-                        scanner.close();
-                        System.exit(0);
-						break;
-                    }
+                    case 6:
+                    showThreshold("ClimateActuator", "threshold-temp");
+                    break;
+
+                    case 7:
+                    showThreshold("PowerActuator", "threshold-power");
+                    break;
+
+                    case 8:
+                    showThreshold("PowerActuator", "threshold-lux");
+                    break;
+
+                    case 9:
+                    System.out.println("Exiting...");
+                    scanner.close();
+                    System.exit(0);
+                    break;
 
                     default : System.out.println("Invalid choice. Try again.");
                 }
@@ -78,6 +92,32 @@ public class RemoteApp {
             }
         }
     }
+
+
+    private static void showThreshold(String name, String resourcePath) {
+        String ip = getDeviceIpByName(name);
+        if (ip == null) {
+            System.out.println("No actuator named '" + name + "' found.");
+            return;
+        }
+    
+        String uri = "coap://[" + ip + "]:5683/" + resourcePath;
+        CoapClient client = new CoapClient(uri);
+        CoapResponse response = client.get();
+    
+        if (response != null) {
+            try {
+            int threshold = Integer.parseInt(response.getResponseText().trim());
+            float realThreshold = threshold / 100.0f;
+            System.out.printf("Soglia attuale per %s: %.2f\n", name, realThreshold);
+            } catch (NumberFormatException e) {
+                System.err.println("Risposta non valida: " + response.getResponseText());
+            }
+        } else {
+            System.out.println("No response from actuator.");
+        }
+    }
+    
 
     private static void setThreshold(Scanner scanner, String name, String resourcePath) {
         String ip = getDeviceIpByName(name);
