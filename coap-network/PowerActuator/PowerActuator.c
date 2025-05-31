@@ -17,8 +17,6 @@
 #define SENSOR_IP_URI "/getSensorIP"
 #define NODE_JSON "{\"name\":\"PowerActuator\",\"type\":\"actuator\",\"status\":\"ready\"}"
 
-
-//extern coap_resource_t res_shutdown;
 extern coap_resource_t res_threshold_lux;
 extern coap_resource_t res_threshold_power;
 
@@ -86,11 +84,6 @@ PROCESS_THREAD(power_actuator, ev, data)
     coap_set_payload(request, (uint8_t *)NODE_JSON, strlen(NODE_JSON));
   
     COAP_BLOCKING_REQUEST(&server_ep, request, registration_handler);
-  
-    /*if(!registered && max_registration_retry > 0) {
-      etimer_set(&retry_timer, CLOCK_SECOND * 5);
-      PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&retry_timer));
-    }*/
   }
 
   if(registered) {
@@ -104,7 +97,6 @@ PROCESS_THREAD(power_actuator, ev, data)
   // Attivazione risorse
   coap_activate_resource(&res_threshold_power, "threshold-power");
   coap_activate_resource(&res_threshold_lux, "threshold-lux");
-  //coap_activate_resource(&res_shutdown, "shutdown");
   
 
   //GET per IP consumo
@@ -226,16 +218,6 @@ static void consumption_notification_handler(coap_observee_t *obs, void *notific
     printf("[PowerActuator] Consumo convertito: %.2f\n", pwr_value);
     aggiorna_stato_attuatore();
   }
-
-/*
-  int power_i = 0, power_d = 0;
-  if (sscanf((const char *)payload, "{\"power_int\": %d, \"power_dec\": %d}", &power_i, &power_d) == 2) {
-    consumo_previsto = power_i + (power_d / 100.0f);
-    printf("Notifica consumo: %.2f\n", consumo_previsto);
-    aggiorna_stato_attuatore();
-  } else {
-    printf("Errore parsing JSON consumo: %s\n", (const char *)payload);
-  }*/
 }
 
 static void luminosity_notification_handler(coap_observee_t *obs, void *notification, coap_notification_flag_t flag) {
@@ -255,26 +237,10 @@ static void luminosity_notification_handler(coap_observee_t *obs, void *notifica
     printf("[PowerActuator] Valore intero lux ricevuto: %d\n", lux_int);
     printf("[PowerActuator] Luminosità convertita: %.2f\n", lux_value);
     aggiorna_stato_attuatore();
-     
-     
-     
-     /*
-    if (sscanf((const char *)payload, "{\"lux\": %f}", &lux_temp) == 1) {
-      lux_attuale = lux_temp; /// 100.0f;  // Converti se il JSON è "fixed-point"
-      printf("Notifica lux: %.2f\n", lux_attuale);
-      aggiorna_stato_attuatore();
-    } else {
-      printf("Errore parsing JSON lux: %s\n", (const char *)payload);
-    }*/
-}
+  }
 }
 // ---------- LOGICA ATTUATORE ----------
 static void aggiorna_stato_attuatore() {
-  if(shutdown_flag) {
-    leds_off(LEDS_ALL);
-    printf("Shutdown attivo\n");
-    return;
-  }
  //disattivo tutti i led
   leds_off(LEDS_GREEN);
   leds_off(LEDS_RED);

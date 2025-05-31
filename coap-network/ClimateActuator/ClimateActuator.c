@@ -34,7 +34,7 @@ static int max_registration_retry = 3;
 static float temp_value = 0;
 static void aggiorna_stato_attuatore(void);
 
-// Funzione di parsing JSON per {"ip":"..."}
+// Funzione di parsing JSON per IP
 void extract_ip_from_json(const char *json, char *dest, size_t size) {
     if(json == NULL || dest == NULL || size == 0) return;
   

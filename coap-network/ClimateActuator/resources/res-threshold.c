@@ -2,7 +2,6 @@
 #include "coap-engine.h"
 #include <stdio.h>
 #include "../global_variables/glob_var.h"
-//extern float threshold_temp;
 
 static void res_get_handler(coap_message_t *request, coap_message_t *response,
                             uint8_t *buffer, uint16_t preferred_size, int32_t *offset)
@@ -19,12 +18,23 @@ static void res_post_handler(coap_message_t *request, coap_message_t *response,
 {
   const uint8_t *payload = NULL;
   int len = coap_get_payload(request, &payload);
-  int intero;
-  if (len > 0 && sscanf((const char *)payload, "%d", &intero) == 1) {
-    threshold_temp = intero / 100.0f; // Convert to float for the threshold
-    printf("[res-threshold-temp] Soglia aggiornata a: %.2f (da intero: %d)\n", threshold_temp, intero);
-    coap_set_status_code(response, CHANGED_2_04);
+
+  if (len > 0 && len < 64) {
+    char temp_buf[64];
+    memcpy(temp_buf, payload, len);
+    temp_buf[len] = '\0';
+ 
+    int intero;
+    if (sscanf(temp_buf, "%d", &intero) == 1) {
+      threshold_temp = intero / 100.0f;
+      printf("[res-threshold-temp] Soglia aggiornata con successo\n");
+      coap_set_status_code(response, CHANGED_2_04);
+    } else {
+      printf("[res-threshold-temp] Payload non valido\n");
+      coap_set_status_code(response, BAD_REQUEST_4_00);
+    }
   } else {
+    printf("[res-threshold-temp] Lunghezza payload non valida: %d\n", len);
     coap_set_status_code(response, BAD_REQUEST_4_00);
   }
 }

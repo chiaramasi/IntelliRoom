@@ -11,7 +11,7 @@ import org.json.simple.parser.JSONParser;
 public class Observer implements Runnable {
 
     private final String ipv6;
-    private final String name; // es: "tempSensor", "lightSensor", "powerSensor"
+    private final String name; // es: "tempSensor", "lightsensor", "powerSensor"
     private CoapObserveRelation relation;
 
     public Observer(String ipv6, String name) {
@@ -34,7 +34,7 @@ public class Observer implements Runnable {
 
                     switch (name) {
                         case "lightSensor":
-                            // Correggi la virgola PRIMA del parsing JSON
+                            // Correggo la virgola prima del parsing JSON
                             payload = payload.replace(",", ".");
 
                             JSONParser parserL = new JSONParser();
@@ -52,8 +52,7 @@ public class Observer implements Runnable {
                             break;
 
                         case "powerSensor":
-
-                            // Correggi la virgola PRIMA del parsing JSON
+                        
                             payload = payload.replace(",", ".");
 
                             JSONParser parserP = new JSONParser();
@@ -84,7 +83,6 @@ public class Observer implements Runnable {
                                 System.out.println("[DEBUG] humid_ext: " + rawHumid);
 
                                  if (rawTemp!= null && rawExt != null && rawHumid != null) {
-                                    //converto i valori interi rcevuti in float
                                     float Temp = Float.parseFloat(rawTemp.toString())/100.0f;
                                     float tempExt = Float.parseFloat(rawExt.toString())/100.0f;
                                     float humidExt = Float.parseFloat(rawHumid.toString())/100.0f;

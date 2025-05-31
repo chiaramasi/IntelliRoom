@@ -12,8 +12,6 @@
 #define LOG_MODULE "res_predict_power"
 #define LOG_LEVEL LOG_LEVEL_INFO
 
-//clock_time_t start_time, end_time;
-
 static void res_get_handler(coap_message_t *request, coap_message_t *response,
                             uint8_t *buffer, uint16_t preferred_size, int32_t *offset);
 static void res_event_handler(void);
@@ -39,14 +37,9 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
       input[i] = power_samples[(count + 3 - i + 4) % 4]; // buffer circolare che rispetta l'ordine degli inserimenti del modello
     }
 
-    //start_time = clock_time();
     float prediction = predict_consumption(input, hour, weekday);
-    //end_time = clock_time();
-    int prediction_int= (int)(prediction * 100); // Conversione in fixed-point (esempio: 27.35 → 2735)
 
-
-   // LOG_INFO("Tempo di esecuzione predizione: %lu ticks\n", (unsigned long)(end_time - start_time));
-    //LOG_INFO("Tempo in secondi: %lu s\n", (unsigned long)(end_time - start_time) / CLOCK_SECOND);
+    int prediction_int= (int)(prediction * 100); 
 
     LOG_INFO("Previsione consumo effettuata\n");
     LOG_INFO("Previsione Intera: %d\n", prediction_int);
@@ -56,22 +49,6 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
 
     // Prepara il payload della risposta
     len = snprintf(msg, sizeof(msg), "%d", prediction_int);
-
-    /*
-    // Conversione del valore in fixed-point (evita i float nei payload)
-    int pred_int = (int)(prediction * 100);  // esempio: 27.35 → 2735
-
-    // Creazione payload JSON
-    len = snprintf(msg, sizeof(msg), "{\"power\": %d}", pred_int);
-
-    */
-  /*  
-    //NUOVO
-    int power_int = (int)prediction;
-    int power_dec = (int)(prediction * 100) % 100;
-
-    len = snprintf(msg, sizeof(msg), "{\"power\": %d.%02d}", power_int, power_dec);
-*/
     //eventuale gestione errori:
     // Controlla se la lunghezza del messaggio è valida
     if (len < 0 || len >= sizeof(msg)) {

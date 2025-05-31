@@ -1,13 +1,8 @@
-
-// *************** SENSOR.C ******************//
-// File: lightSensor/sensor.c
-
 #include "contiki.h"
 #include "coap-engine.h"
 #include "random.h"
 #include "sys/log.h"
 #include "os/dev/leds.h"
-//#include "global_variable/global_variables.h"
 #include "os/dev/button-hal.h"
 #include "coap-blocking-api.h"
 #include <string.h>
@@ -29,8 +24,6 @@ AUTOSTART_PROCESSES(&light_sensor_process);
 
 static struct etimer sample_timer;
 static struct etimer sleep_timer;
-static int shutdown = 0;
-//float current_lux = 0;
 
 static coap_endpoint_t server_ep;
 static coap_message_t request[1];
@@ -38,7 +31,6 @@ static int max_registration_retry = MAX_REGISTRATION_RETRY;
 static char *service_registration_url = "/registrationSensor";
 static int registered = 0;
 
-/*Callback alla risposta della registrazione */
 void client_chunk_handler(coap_message_t *response) {
   if(response == NULL) {
     LOG_ERR("Timeout durante la registrazione\n");
@@ -65,10 +57,6 @@ PROCESS_THREAD(light_sensor_process, ev, data)
   PROCESS_BEGIN();
 
   LOG_INFO("Light Sensor Node avviato. Attendere pressione bottone...\n");
-
-//#if PLATFORM_SUPPORTS_BUTTON_HAL
-  //button_hal_button_t *btn = button_hal_get_by_index(0);
-//#endif
 
   while(ev != button_hal_press_event || pressed == 0) {
     pressed = 1;
@@ -105,12 +93,6 @@ PROCESS_THREAD(light_sensor_process, ev, data)
 
     while(1) {
       PROCESS_WAIT_EVENT();
-
-      if (shutdown == 1) {
-        LOG_INFO("Shutdown ricevuto. Terminazione processo.\n");
-        process_exit(&light_sensor_process);
-        PROCESS_EXIT();
-      }
 
       if (etimer_expired(&sample_timer)) {
         current_lux = 100 + (random_rand() % 900); // tra 100 e 1000

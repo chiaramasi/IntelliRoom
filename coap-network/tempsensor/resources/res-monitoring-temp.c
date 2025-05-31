@@ -2,8 +2,7 @@
 #include "coap-engine.h"
 #include <stdio.h>
 #include <string.h>
-#include "../global_variables/glob_var.h" //per memorizzare i campioni generati
-/*----------------------------------------- ancora da modificare -----------------------------------------*/
+#include "../global_variables/glob_var.h" 
 
 static void res_get_handler(coap_message_t *request, coap_message_t *response,
                             uint8_t *buffer, uint16_t preferred_size, int32_t *offset);
@@ -23,8 +22,7 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
   printf("get handler monitoring temp chiamato\n");
   char msg[64];
   int index = (count +3)%4;
-  float temp = temp_samples[index]; // ← o dove salvi la previsione
-  // usa temp_ext e humid_ext da glob_var.h
+  float temp = temp_samples[index]; 
 
   int temp_int = (int)(temp * 100);
   int temp_ext_int = (int)(temp_ext * 100);
@@ -34,9 +32,6 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
   "{\"temp\": %d, \"temp_ext\": %d, \"humid_ext\": %d}",
   temp_int, temp_ext_int, humid_ext_int);
 
-/* snprintf(msg, sizeof(msg),
-           "{\"temp\": %.2f, \"temp_ext\": %.2f, \"humid_ext\": %.2f}",
-           temp, temp_ext, humid_ext);*/
 
   coap_set_header_content_format(response, APPLICATION_JSON);
   memcpy(buffer, msg, strlen(msg));
