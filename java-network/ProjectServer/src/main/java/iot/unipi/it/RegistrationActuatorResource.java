@@ -41,10 +41,6 @@ public class RegistrationActuatorResource extends CoapResource {
                 return;
             }
 
-
-            //RegistrationManager.getInstance().registerActuator(name, ip);
-            //System.out.printf("[Actuator] %s registered from %s\n", name, ip);
-
             //Inserimento nel database
             DatabaseManager.insertDevice(name, "actuator", ip);
 
@@ -59,7 +55,9 @@ public class RegistrationActuatorResource extends CoapResource {
     // GET: fornisce IP dei sensori su richiesta
     @Override
     public void handleGET(CoapExchange exchange) {
-        //nelle richieste ci sarà type, ma il type di un dispositivo è solo sensor o actuator
+
+        //nell' URI delle richieste ci sarà "type", ma il type di un dispositivo è solo sensor o actuator
+        // attenzione a non confondersi
         try {
             String query = exchange.getRequestOptions().getUriQuery().get(0);  // es. type=light
             String type = query.split("=")[1];

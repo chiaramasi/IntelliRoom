@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "machine-learning/temp-prediction.h"
-#include "../global_variables/glob_var.h" //per memorizzare i campioni generati 
+#include "../global_variables/glob_var.h" 
 #include <stdlib.h> 
 #include "sys/clock.h"
 
@@ -13,7 +13,6 @@
 #define LOG_MODULE "res_predict_temp"
 #define LOG_LEVEL LOG_LEVEL_INFO
 
-//clock_time_t start_time, end_time;
 
 static void res_get_handler(coap_message_t *request, coap_message_t *response,
                             uint8_t *buffer, uint16_t preferred_size, int32_t *offset);
@@ -40,13 +39,8 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
       input[i] = temp_samples[(count + 3 - i + 4) % 4]; // buffer circolare che rispetta l'ordine degli inserimenti del modello
     }
 
-    //start_time = clock_time();
     float prediction = predict_temperature(input, temp_ext, humid_ext);
-    //end_time = clock_time();
     int prediction_int = (int)(prediction * 100);
-
-    //LOG_INFO("Tempo di esecuzione predizione: %lu ticks\n", (unsigned long)(end_time - start_time));
-    //LOG_INFO("Tempo in secondi: %lu s\n", (unsigned long)(end_time - start_time) / CLOCK_SECOND);
 
     LOG_INFO("Previsione temperatura effettuata\n");
     LOG_INFO("Temperature prediction *100: %d\n", prediction_int);

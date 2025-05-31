@@ -9,9 +9,7 @@
 #include "sys/etimer.h"
 #include "os/dev/button-hal.h"
 #include "coap-blocking-api.h"
-#include "global_variables/glob_var.h"      // Variabili condivise
-
-/*-------------------------------da aggiungere registrazione---------------------------------*/
+#include "global_variables/glob_var.h"     
 
 #define LOG_MODULE "PowerSensor"
 #define LOG_LEVEL LOG_LEVEL_INFO
@@ -19,8 +17,8 @@
 #define NODE_NAME_JSON "{\"name\":\"powerSensor\",\"type\":\"sensor\",\"status\":\"active\"}"
 #define MAX_REGISTRATION_RETRY 3
 
-//risorse esterne
-extern coap_resource_t res_predict_power; //osservabile
+
+extern coap_resource_t res_predict_power; 
 extern coap_resource_t res_monitoring_power;
 
 void init_power_samples() {
@@ -42,7 +40,6 @@ static int max_registration_retry = MAX_REGISTRATION_RETRY;
 static char *service_registration_url = "/registrationSensor";
 static int registered = 0;
 
-/*Callback alla risposta della registrazione */
 void client_chunk_handler(coap_message_t *response) {
   if(response == NULL) {
     LOG_ERR("Timeout durante la registrazione\n");
@@ -71,10 +68,6 @@ PROCESS_THREAD(power_sensor_process, ev, data)
 
   LOG_INFO("powerSensor Node avviato. Attendere pressione bottone...\n");
 
-//#if PLATFORM_SUPPORTS_BUTTON_HAL
-  //button_hal_button_t *btn = button_hal_get_by_index(0);
-//#endif
-
   while(ev != button_hal_press_event || pressed == 0) {
     pressed = 1;
     PROCESS_YIELD();
@@ -98,12 +91,10 @@ PROCESS_THREAD(power_sensor_process, ev, data)
     }
   }
   if(registered){
-    init_power_samples(); // Inizializza i campioni di potenza per previsione iniziale
-    //coap_engine_init();
-    //attivo le risorse
+    init_power_samples(); 
+    
     coap_activate_resource(&res_predict_power, "predict-power");
     coap_activate_resource(&res_monitoring_power, "monitoring");
-    // manca monitoring
 
     etimer_set(&sample_timer, CLOCK_SECOND * 60);      // Generazione campione ogni 1m
     etimer_set(&inference_timer, CLOCK_SECOND * 120);   // Inferenza ML ogni 2m
@@ -111,7 +102,7 @@ PROCESS_THREAD(power_sensor_process, ev, data)
     while(1) {
       PROCESS_WAIT_EVENT();
 
-      // Generazione valori ogni 10 secondi
+      // Generazione valori
       if(etimer_expired(&sample_timer)) {
         //generazione campione casuale
         power_samples[count] = (float)(rand() % 2501) / 100.0 + 20.0;
@@ -124,13 +115,11 @@ PROCESS_THREAD(power_sensor_process, ev, data)
         int power_dec = (int)(power_samples[count] * 100) % 100;
         LOG_INFO("Valori generati: %d.%02d Wh\n", power_int, power_dec);
 
-        //LOG_INFO("Valori generati: %.2f Wh  [H: %.0f, D: %.0f]\n", power_samples[count],hour, weekday);
         count = (count + 1) % 4; // buffer circolare
         res_monitoring_power.trigger();
         etimer_reset(&sample_timer);
       }
 
-      // Trigger risorsa
       if(etimer_expired(&inference_timer)) {
         LOG_INFO("timer infrence scaduto\n");
         res_predict_power.trigger();

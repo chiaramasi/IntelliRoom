@@ -9,7 +9,7 @@
 #include "os/dev/button-hal.h"
 #include "coap-blocking-api.h"
 #include "sys/etimer.h"
-#include "global_variables/glob_var.h"      // Variabili condivise
+#include "global_variables/glob_var.h"      
 
 #define LOG_MODULE "tempSensor"
 #define LOG_LEVEL LOG_LEVEL_INFO
@@ -17,18 +17,17 @@
 #define NODE_NAME_JSON "{\"name\":\"tempSensor\",\"type\":\"sensor\",\"status\":\"active\"}"
 #define MAX_REGISTRATION_RETRY 3
 
-//risorse esterne
-extern coap_resource_t res_predict_temp; //osservabile
-extern coap_resource_t res_monitoring_temp; //TODO: da attivare, non ho ancora inserito i temp alposto di consumption
+
+extern coap_resource_t res_predict_temp; 
+extern coap_resource_t res_monitoring_temp; 
 void init_temp_samples() {
   for(int i = 0; i < 4; i++) {
-    temp_samples[i] = (float)(rand() % 301) / 10.0 + 10.0;  // da 10.0 a 40.0
+    temp_samples[i] = (float)(rand() % 301) / 10.0 + 10.0;  
   }
 }
 
 PROCESS(temp_sensor_process, "Temp Sensor");
 AUTOSTART_PROCESSES(&temp_sensor_process);
-//REG
 
 static struct etimer sample_timer;
 static struct etimer sleep_timer;
@@ -40,7 +39,6 @@ static int max_registration_retry = MAX_REGISTRATION_RETRY;
 static char *service_registration_url = "/registrationSensor";
 static int registered = 0;
 
-/*Callback alla risposta della registrazione */
 void client_chunk_handler(coap_message_t *response) {
   if(response == NULL) {
     LOG_ERR("Timeout durante la registrazione\n");
@@ -95,7 +93,7 @@ PROCESS_THREAD(temp_sensor_process, ev, data)
   }
 
   if(registered){
-    init_temp_samples(); // Inizializza i campioni di temperatura per prrevisione iniziale
+    init_temp_samples(); 
     //coap_engine_init();
     //attivo le risorse
     coap_activate_resource(&res_predict_temp, "predict-temp");
@@ -123,7 +121,6 @@ PROCESS_THREAD(temp_sensor_process, ev, data)
       }
 
 
-     // Trigger risorsa
       if(etimer_expired(&inference_timer)) {
         LOG_INFO("timer inference scaduto\n");
         res_predict_temp.trigger();

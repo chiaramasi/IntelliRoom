@@ -1,6 +1,7 @@
-#ifndef TEMPERATURE_PREDICTION_H
-#define TEMPERATURE_PREDICTION_H
+#ifndef POWER_PREDICTION_H
+#define POWER_PREDICTION_H
+
 
 float predict_consumption(float consumption[], float hour, float weekday);
 
-#endif // TEMPERATURE_PREDICTION_H
+#endif

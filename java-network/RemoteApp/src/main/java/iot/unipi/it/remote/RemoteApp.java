@@ -12,10 +12,6 @@ import org.eclipse.californium.core.coap.MediaTypeRegistry;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 
-/*import iot.unipi.it.remote.RemoteApp.LightSensorHandler;
-import iot.unipi.it.remote.RemoteApp.PowerSensorHandler;
-import iot.unipi.it.remote.RemoteApp.TempSensorHandler;*/
-
 import org.eclipse.californium.core.CoapHandler;
 import org.eclipse.californium.core.CoapObserveRelation;
 
@@ -161,7 +157,7 @@ public class RemoteApp {
 
         // Avvia osservazione per ciascun sensore
         relations.add(observeSensor("powerSensor", new PowerSensorHandler()));
-        relations.add(observeSensor("lightSensor", new LightSensorHandler()));
+        relations.add(observeSensor("lightsensor", new LightSensorHandler()));
         relations.add(observeSensor("tempSensor", new TempSensorHandler()));
 
         try {
