@@ -48,7 +48,9 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
     
 
     // Prepara il payload della risposta
-    len = snprintf(msg, sizeof(msg), "%d", prediction_int);
+    //len = snprintf(msg, sizeof(msg), "%d", prediction_int);
+    len = snprintf(msg, sizeof(msg), "{\"prediction\": %d}", prediction_int);
+
     //eventuale gestione errori:
     // Controlla se la lunghezza del messaggio è valida
     if (len < 0 || len >= sizeof(msg)) {

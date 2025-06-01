@@ -45,6 +45,17 @@ void extract_ip_from_json(const char *json, char *dest, size_t size) {
   dest[size - 1] = '\0';
 }
 
+int extract_prediction_from_json(const char *json) {
+  int prediction = -1;
+
+  if(json == NULL) return -1;
+
+  // Cerca il pattern {"prediction": 5230}
+  sscanf(json, "{\"prediction\": %d}", &prediction);
+
+  return prediction;
+}
+
 
 // Funzioni handler
 void registration_handler(coap_message_t *response);
@@ -209,11 +220,14 @@ static void consumption_notification_handler(coap_observee_t *obs, void *notific
 
   if(notification && coap_get_payload(notification, &payload) > 0) {
     printf("[PowerActuator] Payload predict-pwr ricevuto: %s\n", (const char *)payload);
-    int pwr_int=0;
-    //ricevo intero
-    sscanf((const char *)payload, "%d", &pwr_int);
-    //converto in float
-    pwr_value=pwr_int / 100.0f;
+
+    // Estrai prediction dal JSON
+    int pwr_int = extract_prediction_from_json((const char *)payload);
+    if (pwr_int < 0) {
+      printf("Errore parsing JSON: prediction power mancante o malformata\n");
+      return;
+    }
+    pwr_value = pwr_int / 100.0f;
     printf("[PowerActuator] Valore intero pwr ricevuto: %d\n", pwr_int);
     printf("[PowerActuator] Consumo convertito: %.2f\n", pwr_value);
     aggiorna_stato_attuatore();
@@ -228,16 +242,20 @@ static void luminosity_notification_handler(coap_observee_t *obs, void *notifica
   const uint8_t *payload;
 
   if(notification && coap_get_payload(notification, &payload) > 0) {
-    printf("[PowerActuator] Payload  luminosity ricevuto: %s\n", (const char *)payload);
-     int lux_int=0;
-     //ricevo intero
-    sscanf((const char *)payload, "%d", &lux_int);
-    //converto in float
-    lux_value=lux_int / 100.0f;
-    printf("[PowerActuator] Valore intero lux ricevuto: %d\n", lux_int);
+    printf("[PowerActuator] Payload predict-lux ricevuto: %s\n", (const char *)payload);
+
+    // Estrai prediction dal JSON
+    int lux_int = extract_prediction_from_json((const char *)payload);
+    if (lux_int < 0) {
+      printf("Errore parsing JSON: prediction lux mancante o malformata\n");
+      return;
+    }
+    lux_value = lux_int / 100.0f;
+    printf("[PowerActuator] Valore intero lux ricevuta: %d\n", lux_int);
     printf("[PowerActuator] Luminosità convertita: %.2f\n", lux_value);
     aggiorna_stato_attuatore();
   }
+
 }
 // ---------- LOGICA ATTUATORE ----------
 static void aggiorna_stato_attuatore() {

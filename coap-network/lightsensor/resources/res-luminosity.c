@@ -32,7 +32,7 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
   printf("GET handler luminosity chiamato\n");
   int lux_int = (int) (current_lux*100);
 
-  int length = snprintf((char *)buffer, preferred_size, "%d", lux_int);
+  int length = snprintf((char *)buffer, preferred_size, "{\"prediction\": %d}", lux_int);
 
   //controlli per sicurezza aggiuntiva
   if (length < 0) {
@@ -47,7 +47,7 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
   }
 
 
-  coap_set_header_content_format(response, TEXT_PLAIN);
+  coap_set_header_content_format(response, APPLICATION_JSON);
   coap_set_payload(response, buffer, length);
   
 }
