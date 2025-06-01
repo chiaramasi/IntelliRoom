@@ -46,7 +46,7 @@ static void res_get_handler(coap_message_t *request, coap_message_t *response,
     LOG_INFO("Temperature prediction *100: %d\n", prediction_int);
 
     // Prepara il payload della risposta
-    len = snprintf(msg, sizeof(msg), "%d", prediction_int);
+    len = snprintf(msg, sizeof(msg), "{\"prediction\": %d}", prediction_int);
 
 
     //eventuale gestione errori:

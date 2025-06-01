@@ -45,6 +45,19 @@ void extract_ip_from_json(const char *json, char *dest, size_t size) {
     dest[size - 1] = '\0';
   }
 
+int extract_prediction_from_json(const char *json) {
+  int prediction = -1;
+
+  if(json == NULL) return -1;
+
+  // Cerca il pattern {"prediction": 5230}
+  sscanf(json, "{\"prediction\": %d}", &prediction);
+
+  return prediction;
+}
+
+
+
 // Handler per registrazione (POST)
 void registration_handler(coap_message_t *response) {
   if(response && response->code == CREATED_2_01) {
@@ -91,14 +104,18 @@ static void temp_notification_handler(coap_observee_t *obs, void *notification, 
         return;
     }
   const uint8_t *payload;
+
   if(notification && coap_get_payload(notification, &payload) > 0) {
-    printf("[ClimateActuator] Payload ricevuto: %s\n", (const char *)payload);
-    int temp_int=0;
-    //ricevo intero
-    sscanf((const char *)payload, "%d", &temp_int);
-    //converto in float 
-    temp_value=temp_int / 100.0f;
-    printf("[ClimateActuator] Valore intero ricevuto: %d\n", temp_int);
+    printf("[ClimateActuator] Payload predict-temp ricevuto: %s\n", (const char *)payload);
+
+    // Estrai prediction dal JSON
+    int temp_int = extract_prediction_from_json((const char *)payload);
+    if (temp_int < 0) {
+      printf("Errore parsing JSON: prediction temp mancante o malformata\n");
+      return;
+    }
+    temp_value = temp_int / 100.0f;
+    printf("[ClimateActuator] Valore intero temp ricevuto: %d\n", temp_int);
     printf("[ClimateActuator] Temperatura convertita: %.2f\n", temp_value);
     aggiorna_stato_attuatore();
   }
