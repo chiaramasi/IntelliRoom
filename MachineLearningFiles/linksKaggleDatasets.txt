@@ -1,0 +1,6 @@
+//datssets about temperature and humidity
+https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction
+
+
+//dataset abount consumption in various rooms of a building
+https://www.kaggle.com/datasets/imtkaggleteam/household-power-consumption
